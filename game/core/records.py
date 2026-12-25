@@ -1,0 +1,177 @@
+"""Игроки и результаты игр. Хранятся в records.json рядом с игрой."""
+import json
+import os
+from datetime import datetime
+
+MAX_PLAYERS = 8
+NAME_LENGTH = 14
+NOTE_LENGTH = 24
+TOP = 10
+
+
+class Records:
+    def __init__(self, path, first_name):
+        """first_name — имя первого игрока."""
+        self.path = path
+        self.players = []  # [{'id': 1, 'name': 'Олег'}]
+        self.games = []  # [{'player': 1, 'score': 7, 'time': '2026-12-25T22:15', 'note': ''}]
+        self.duels = []  # [{'players': [1, 2], 'scores': [9, 7], 'winner': 1, 'time': '…'}]
+        self.current = 1
+        self.second = None  # с кем играет текущий игрок
+        self.load()
+        if not self.players:
+            self.players = [{'id': 1, 'name': first_name}]
+            self.current = 1
+        if self.player(self.current) is None:
+            self.current = self.players[0]['id']
+        if self.player(self.second) is None or self.second == self.current:
+            self.second = None
+
+    # --- Файл ---
+
+    def load(self):
+        if not os.path.exists(self.path):
+            return
+        try:
+            with open(self.path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            players = [
+                {'id': int(p['id']), 'name': str(p['name'])[:NAME_LENGTH]}
+                for p in data['players']
+            ]
+            known = {p['id'] for p in players}
+            games = [
+                {
+                    'player': int(g['player']), 'score': int(g['score']),
+                    'time': str(g.get('time', '')), 'note': str(g.get('note', ''))[:NOTE_LENGTH],
+                }
+                for g in data['games'] if g['player'] in known
+            ]
+            duels = [
+                {
+                    'players': [int(p) for p in d['players']],
+                    'scores': [int(v) for v in d['scores']],
+                    'winner': d['winner'], 'time': str(d.get('time', '')),
+                }
+                for d in data.get('duels', []) if set(d['players']) <= known
+            ]
+            self.current = int(data.get('current', 1))
+            self.second = data.get('second')
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+            # Испорченный файл не затираем, а откладываем в сторону
+            try:
+                os.replace(self.path, self.path + '.bak')
+            except OSError:
+                pass
+            return
+        self.players, self.games, self.duels = players, games, duels
+
+    def save(self):
+        """Пишет во временный файл и подменяет им старый: сбой не испортит рекорды."""
+        data = {
+            'current': self.current, 'second': self.second, 'players': self.players,
+            'games': self.games, 'duels': self.duels,
+        }
+        draft = self.path + '.tmp'
+        try:
+            with open(draft, 'w', encoding='utf-8') as f:
+                json.dump(data, f, ensure_ascii=False, indent=1)
+            os.replace(draft, self.path)
+        except OSError:
+            pass
+
+    # --- Игроки ---
+
+    def player(self, player_id):
+        return next((p for p in self.players if p['id'] == player_id), None)
+
+    def name(self, player_id=None):
+        return self.player(self.current if player_id is None else player_id)['name']
+
+    def name_taken(self, name, player_id=None):
+        """Есть ли такое имя у другого игрока (регистр не важен)."""
+        return any(
+            p['name'].casefold() == name.casefold() and p['id'] != player_id
+            for p in self.players
+        )
+
+    def add_player(self, name):
+        """Создаёт игрока и сразу выбирает его."""
+        self.current = max(p['id'] for p in self.players) + 1
+        self.players.append({'id': self.current, 'name': name})
+        self.save()
+
+    def rename(self, player_id, name):
+        self.player(player_id)['name'] = name
+        self.save()
+
+    def choose(self, player_id):
+        if player_id == self.second:
+            self.second = self.current
+        self.current = player_id
+        self.save()
+
+    def choose_second(self, player_id):
+        if player_id == self.current:
+            self.current = self.second
+        self.second = player_id
+        self.save()
+
+    def ensure_second(self, word):
+        """Находит соперника текущему игроку, а если его нет — создаёт «Игрок 2»."""
+        if self.second is not None:
+            return
+        others = [p['id'] for p in self.players if p['id'] != self.current]
+        if not others:
+            current, number = self.current, 2
+            while self.name_taken(f'{word} {number}'):
+                number += 1
+            self.add_player(f'{word} {number}')
+            others, self.current = [self.current], current
+        self.second = others[0]
+        self.save()
+
+    # --- Результаты ---
+
+    def add_game(self, score, player_id=None):
+        """player_id — кто играл; None — текущий игрок."""
+        game = {
+            'player': player_id or self.current, 'score': score,
+            'time': datetime.now().isoformat(timespec='seconds'), 'note': '',
+        }
+        self.games.append(game)
+        self.save()
+        return game
+
+    def add_duel(self, players, scores, winner):
+        self.duels.append({
+            'players': players, 'scores': scores, 'winner': winner,
+            'time': datetime.now().isoformat(timespec='seconds'),
+        })
+        self.save()
+
+    def tally(self, first, second):
+        """Сколько матчей друг с другом выиграл каждый из двух игроков."""
+        winners = [d['winner'] for d in self.duels if set(d['players']) == {first, second}]
+        return winners.count(first), winners.count(second)
+
+    def sign(self, game, note):
+        game['note'] = note
+        self.save()
+
+    def best(self, player_id=None):
+        """Лучший результат игрока; None — текущего."""
+        player_id = player_id or self.current
+        return max((g['score'] for g in self.games if g['player'] == player_id), default=0)
+
+    def top(self, player_id=None):
+        """Лучшие игры всех или одного игрока; при равенстве выше более ранняя."""
+        games = [g for g in self.games if player_id in (None, g['player'])]
+        return sorted(games, key=lambda g: (-g['score'], g['time']))[:TOP]
+
+
+def show_time(game):
+    try:
+        return datetime.fromisoformat(game['time']).strftime('%d.%m.%Y  %H:%M')
+    except ValueError:
+        return '—'
