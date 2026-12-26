@@ -6,11 +6,12 @@ import pygame
 from game.about import AUTHOR, VERSION
 from game.constants import CENTER, CRASH_PAUSE, DUEL_COUNTDOWN_STEP, FIELD_X, FIELD_Y, WIDTH
 from game.core.arena import ITEM_LIFE
-from game.core.journey import LEVELS, STARS, WORLDS
+from game.core.journey import LEVELS, STARS, WORLDS, WORLDS_ON_PAGE
 from game.core.records import show_time
 from game.graphics.art import CELL, ease
 from game.network.session import REACTION_TIME, REACTIONS, WAIT_LIMIT
 from game.settings import ARROW_KEYS
+from game.updates import PAGE
 
 
 
@@ -50,6 +51,8 @@ class Screens:
                 # Лимон над головой: видно, чья змейка сейчас медленнее
                 x, y = self.cell_center(worm.head)
                 self.place(self.art.bonus('lemon', 60), x, y - 4.4)
+        for mover in self.arena.movers:  # поверх змейки, чтобы не подкрались незаметно
+            self.draw_mover(mover)
         for x, y, _, _, _, color in self.particles:
             self.place(self.art.stitch(color), x, y)
         if self.session:
@@ -59,6 +62,12 @@ class Screens:
             self.text(text, 6, (16, 18, 34), x + 0.35, y + 0.35)
             self.text(text, 6, (255, 246, 196), x, y)
         self.draw_hud()
+
+    def draw_mover(self, mover):
+        x, y = self.cell_center(mover.place(self.arena.clock))
+        turn = int(self.arena.clock * mover.rate * 2) % 8
+        self.place(self.art.shadow(3, 1, 0.5, 190), x, y + 2.3)
+        self.place(self.art.mover(self.level.picture, turn), x, y)
 
     def draw_gate(self, gate):
         """Перед закрытием шлюз мигает."""
@@ -240,7 +249,8 @@ class Screens:
             line = f"{self.records.name()} · {self.texts['best_line'].format(self.best)}"
         else:
             line = self.texts['tagline']
-        self.text(line, 4.6, self.colors.ON_CLOTH, CENTER, 81, max_width=70)
+        if self.update_button not in self.screens['menu']:
+            self.text(line, 4.6, self.colors.ON_CLOTH, CENTER, 81, max_width=70)
         self.draw_widgets()
         self.text(f'v{VERSION}  ·  {AUTHOR}', 3.5, self.colors.ON_CLOTH, CENTER, 135, max_width=68)
 
@@ -546,6 +556,39 @@ class Screens:
         self.text(line, 5, colors.ON_CARD, CENTER, 68, max_width=62)
         self.text(note, 3.8, colors.ON_CARD_SOFT, CENTER, 75.5, max_width=62)
 
+    def draw_update(self):
+        """Обновление игры: что вышло, ход скачивания и чем закончилось."""
+        updates, texts, colors = self.updates, self.texts, self.colors
+        self.draw_backdrop(self.draw_menu_background)
+        self.draw_card(22, 96)
+        self.sign(texts['sign_update'], colors.CARD_ACCENT, 46)
+        self.text(
+            texts['update_title'].format(updates.version), 5.4, colors.ON_CARD, CENTER, 53,
+            max_width=60,
+        )
+        state, lines = updates.state, ()
+        if state == 'found':
+            lines = ('update_keep', f'update_how_{updates.kind}')
+        elif state == 'failed':
+            lines = ('update_failed', 'update_by_hand')
+        elif state in ('installing', 'restart'):
+            lines = ('update_installing',)
+        elif state == 'loading':
+            lines = ('update_loading',)
+            full, done = 52, round(52 * updates.progress)
+            for x in range(full):
+                stitch = self.art.stitch(colors.CARD_ACCENT if x < done else colors.CARD_EMPTY)
+                for row in (72, 73):
+                    self.place(stitch, 20 + x, row, 'topleft')
+        y = 60
+        for line in lines:
+            line = texts[line].format(VERSION, round(updates.progress * 100))
+            y = self.paragraph(line, 4, y, 58) + 1.6
+        if state == 'failed' or state == 'found' and not updates.kind:
+            address = PAGE.removeprefix('https://')
+            self.text(address, 3.8, colors.CARD_ACCENT, CENTER, y, max_width=58)
+        self.draw_widgets()
+
     def draw_journey(self):
         self.draw_settings_card('sign_journey')
         total = f'{self.records.star_count()} / {len(LEVELS) * STARS}'
@@ -553,7 +596,8 @@ class Screens:
         self.text(
             f'{total}  ·  {self.records.name()}', 4, self.colors.ON_CARD, 41, 29.6, 'midleft', 34
         )
-        for world, (picture, _) in enumerate(WORLDS):
+        first = self.journey_page * WORLDS_ON_PAGE
+        for world, (picture, _) in enumerate(WORLDS[first:first + WORLDS_ON_PAGE]):
             self.text(
                 self.texts[f'picture_{picture}'], 3.6, self.colors.CARD_ACCENT,
                 15, 35.4 + world * 19, 'midleft', 40,
@@ -705,6 +749,7 @@ class Screens:
             'players': self.draw_players,
             'records': self.draw_records,
             'journey': self.draw_journey,
+            'update': self.draw_update,
             'entry': self.draw_entry,
             'playing': self.draw_playing,
             'paused': self.draw_pause,

@@ -98,6 +98,13 @@ jobs:
           $picture.Save("$PWD\windows-screen.png")
           Stop-Process $game
           Start-Sleep 2
+          # Так игра обновляет себя сама: см. game/updates.py и windows.iss
+          $p = Start-Process $setup '/SILENT /NORESTART /relaunch=1' -Wait -PassThru
+          if ($p.ExitCode) { throw "обновление: $($p.ExitCode)" }
+          Start-Sleep 5
+          if (-not (Get-Process zmeika -ErrorAction SilentlyContinue)) { throw 'после обновления игра не открылась' }
+          Stop-Process -Name zmeika
+          Start-Sleep 2
           $p = Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait -PassThru
           Start-Sleep 3
           if (Test-Path "$app\zmeika.exe") { throw 'игра не удалилась' }

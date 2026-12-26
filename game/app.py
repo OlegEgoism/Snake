@@ -18,7 +18,7 @@ from game.constants import (
 from game.core.arena import (
     COLS, DIRECTIONS, FPS, MINE_CUT, POINTS, POOP_FINE, ROWS, Arena, Rules,
 )
-from game.core.journey import LEVELS
+from game.core.journey import LEVELS, PAGE, WORLDS, WORLDS_ON_PAGE
 from game.core.records import NAME_LENGTH, NOTE_LENGTH, Records
 from game.graphics.art import SNAKES, Art
 from game.graphics.solid import solid
@@ -28,12 +28,13 @@ from game.settings import (
     BONUSES, DEFAULT_SERVER, DUEL_OPTIONS, LOOKS, VOLUMES, load_settings, save_settings,
 )
 from game.translations import TEXTS
+from game.updates import Updates
 from game.ui.controls import Controls
 from game.ui.drawing import Drawing
 from game.ui.help import Help
 from game.ui.menus import Menus
 from game.ui.screens import Screens
-from game.ui.widgets import Button
+from game.ui.widgets import Button, TextButton
 
 
 class Rider:
@@ -139,6 +140,9 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.table_player = None  # чьи рекорды показаны; None — всех
         self.typing = None  # что сейчас вводят с клавиатуры, см. open_entry
         self.level = None  # уровень путешествия, если идёт он
+        self.journey_page = 0  # страница карты уровней
+        self.updates = Updates()
+        self.update_seen = None  # состояние обновления, для которого сделаны кнопки
 
         self.running = True
         self.time = 0.0
@@ -151,6 +155,11 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.sound_button = Button((69, 2, 10, 10), '', self.toggle_mute)
         self.pause_button = Button((80, 2, 10, 10), '', self.toggle_pause)
         self.screens = self.make_screens()
+        self.update_button = TextButton(
+            (20, 76, 52, 8),
+            lambda: self.texts['update_button'].format(self.updates.version), self.open_update,
+            lambda: 'key',
+        )
         self.reset_game()
         self.open('menu')
 
@@ -290,17 +299,30 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.finish_game()
         self.leave_level()
         self.settings_from = 'menu'
-        self.make_journey()
-        self.open('journey')
         if number is None or not self.records.level_open(number):
             number = next(
                 (level.number for level in LEVELS if not self.records.level_result(level.number)),
                 1,
             )
+        self.journey_page = (number - 1) // PAGE
+        self.make_journey()
+        self.open('journey')
         self.focus = next(
             i for i, widget in enumerate(self.screens['journey'])
             if getattr(widget, 'level', None) is LEVELS[number - 1]
         )
+
+    def flip_journey(self, step):
+        """Листает карту. False — дальше страниц нет."""
+        page = self.journey_page + step
+        if not 0 <= page * WORLDS_ON_PAGE < len(WORLDS):
+            return False
+        focus = self.focus
+        self.journey_page = page
+        self.make_journey()
+        self.focus = focus
+        self.scene = None
+        return True
 
     def close_journey(self):
         self.open('menu')
@@ -332,6 +354,32 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
             self.gold_sound.play()
         self.make_game_over()
         self.open('game_over')
+
+    # --- Обновление ---
+
+    def open_update(self):
+        self.settings_from = 'menu'
+        self.make_update()
+        self.open('update')
+        self.update_seen = self.updates.state
+
+    def close_update(self):
+        self.open('menu')
+
+    def cancel_update(self):
+        if self.updates.cancel():
+            self.close_update()
+
+    def follow_update(self):
+        """Показывает, что изменилось в фоновой работе обновления."""
+        state = self.updates.state
+        if state and self.update_button not in self.screens['menu']:
+            self.screens['menu'].append(self.update_button)
+        if self.state == 'update' and state != self.update_seen:
+            self.update_seen = state
+            self.make_update()
+            if state == 'restart':
+                self.running = False
 
     # --- Инструкция ---
 
@@ -685,6 +733,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.time += dt
         self.state_time += dt
         self.volume_time = max(0.0, self.volume_time - dt)
+        self.follow_update()
         if self.state in ('playing', 'game_over'):
             for cell in self.arena.apples:
                 self.arena.apples[cell] += dt
@@ -733,6 +782,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
     # --- Главный цикл ---
 
     def run(self):
+        self.updates.check()
         while self.running:
             dt = min(0.1, self.clock.tick(FPS) / 1000)
             for event in pygame.event.get():
@@ -745,6 +795,8 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         if self.session:
             self.session.leave()
         pygame.quit()
+        if self.updates.state == 'restart':
+            self.updates.launch()
 
 
 def main():

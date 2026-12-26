@@ -853,6 +853,41 @@ class Art:
         return self.render(CELL, CELL, (52, 44, 58), paint)
 
     @cached
+    def mover(self, picture, turn):
+        """Препятствие, которое катается: мяч, снежок, ёж или огненный шар."""
+        def paint(s, u):
+            center, spin = 2.3 * u, turn * math.tau / 8
+
+            def spot(radius, angle):
+                angle += spin
+                return center + radius * u * math.cos(angle), center + radius * u * math.sin(angle)
+
+            if picture == 'forest':
+                for i in range(12):
+                    strand(s, (196, 160, 122), (center, center), spot(2.1, i * math.tau / 12), 0.5 * u)
+                pygame.draw.circle(s, (134, 100, 78), (center, center), 1.45 * u)
+                pygame.draw.circle(s, (226, 200, 168), spot(0.9, 0), 0.75 * u)
+                pygame.draw.circle(s, (30, 26, 30), spot(1.5, 0), 0.32 * u)
+            elif picture == 'volcano':
+                for i in range(8):
+                    strand(s, (222, 104, 36), (center, center), spot(2.1, i * math.tau / 8), 0.9 * u)
+                pygame.draw.circle(s, (248, 172, 60), (center, center), 1.5 * u)
+                pygame.draw.circle(s, (255, 236, 160), (center, center), 0.8 * u)
+            elif picture == 'snow':
+                pygame.draw.circle(s, (108, 132, 172), (center, center), 2 * u)
+                pygame.draw.circle(s, (240, 246, 252), (center, center), 1.75 * u)
+                for i in range(3):
+                    pygame.draw.circle(s, (190, 208, 230), spot(0.95, i * math.tau / 3), 0.4 * u)
+            else:
+                pygame.draw.circle(s, (34, 36, 48), (center, center), 2 * u)
+                pygame.draw.circle(s, (246, 246, 242), (center, center), 1.75 * u)
+                pygame.draw.circle(s, (34, 36, 48), (center, center), 0.6 * u)
+                for i in range(5):
+                    pygame.draw.circle(s, (34, 36, 48), spot(1.45, i * math.tau / 5), 0.36 * u)
+
+        return self.render(4.6, 4.6, (60, 50, 56), paint)
+
+    @cached
     def gate(self, shut):
         """Клетка шлюза: закрытая перегорожена, открытая только отмечена."""
         color = self.c.BLUE

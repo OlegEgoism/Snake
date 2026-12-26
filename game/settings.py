@@ -7,7 +7,7 @@ import pygame
 from game import paths
 from game.core.arena import BONUSES, NORMAL_PACE, PACES
 from game.graphics.art import SNAKES
-from game.graphics.pictures import PAINTERS
+from game.graphics.pictures import JOURNEY_ONLY, PAINTERS
 from game.graphics.styles import ARTS
 from game.network.relay import clean_server
 from game.translations import TEXTS
@@ -45,7 +45,7 @@ VOLUMES = ('music', 'sound')
 # Оформление: что можно выбрать
 LOOKS = {
     'style': tuple(ARTS),
-    'picture': tuple(PAINTERS),
+    'picture': tuple(name for name in PAINTERS if name not in JOURNEY_ONLY),
     'snake': tuple(SNAKES),
     'snake2': tuple(SNAKES),  # змейка второго игрока
 }

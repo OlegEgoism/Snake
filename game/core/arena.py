@@ -316,6 +316,37 @@ class Gate:
         return max(0.0, self.opened - (clock + self.shift) % self.period)
 
 
+class Mover:
+    """Препятствие, которое катается по прямой туда и обратно."""
+
+    TOUCH = 0.7  # ближе этого к голове — столкновение, в клетках
+
+    def __init__(self, start, end, rate, shift=0.0):
+        """rate — клеток в секунду; shift — где начинает, в клетках от start."""
+        self.start, self.end = start, end
+        self.rate, self.shift = rate, shift
+        self.length = abs(end[0] - start[0]) + abs(end[1] - start[1])
+
+    @property
+    def cells(self):
+        (x, y), (x2, y2) = self.start, self.end
+        return [
+            (i, j) for i in range(min(x, x2), max(x, x2) + 1)
+            for j in range(min(y, y2), max(y, y2) + 1)
+        ]
+
+    def place(self, clock):
+        """Где оно сейчас; координаты дробные."""
+        way = (clock * self.rate + self.shift) % (2 * self.length)
+        part = min(way, 2 * self.length - way) / self.length
+        (x, y), (x2, y2) = self.start, self.end
+        return x + (x2 - x) * part, y + (y2 - y) * part
+
+    def hits(self, point, clock):
+        x, y = self.place(clock)
+        return abs(point[0] - x) < self.TOUCH and abs(point[1] - y) < self.TOUCH
+
+
 class Arena:
     """Игра одного (rules нет) или матч нескольких змеек.
 
@@ -326,7 +357,7 @@ class Arena:
 
     def __init__(
         self, starts, apples=1, rules=None, first_rows=ROWS, rng=random, bonuses=(),
-        pace=NORMAL_PACE, walls=(), gates=(),
+        pace=NORMAL_PACE, walls=(), gates=(), movers=(),
     ):
         self.rng = rng
         self.rules = rules
@@ -340,6 +371,8 @@ class Arena:
         self.gold_run = None  # путь по сети: [число для gold_route, x, y, когда появилось]
         self.walls = frozenset(walls)
         self.gates = tuple(gates)
+        self.movers = tuple(movers)
+        self.tracks = {cell for mover in self.movers for cell in mover.cells}
         self.closed = self.walls | {cell for gate in self.gates for cell in gate.cells}
         # Часы матча идут, только пока змейки ползут. У каждого компьютера они
         # свои, и по ним видно, кто на самом деле раньше дополз до яблока.
@@ -391,6 +424,7 @@ class Arena:
 
     def free_cells(self, rows=ROWS):
         busy = {*self.apples, *self.bonuses, *self.gone, *self.poops, *self.closed}
+        busy |= self.tracks
         busy.update(*(worm.cells for worm in self.worms))
         return [(x, y) for x in range(COLS) for y in range(rows) if (x, y) not in busy]
 
@@ -523,7 +557,8 @@ class Arena:
             if worm.crashed:
                 if worm.path:
                     worm.jump((worm.trail + worm.path)[-(worm.length + HISTORY):])
-                worm.progress = 1.0
+                if not self.movers:  # иначе видно, где змейку сбили
+                    worm.progress = 1.0
                 worm.growing = False
         if self.rules is None:
             return
@@ -569,6 +604,8 @@ class Arena:
                 self.conclude('crash', self.clock)
             elif not self.apples:
                 self.finish('full')
+        if self.movers and not self.finished:
+            self.check_movers(own, events)
         for worm in self.worms:
             if worm.remote and worm.follow(dt):
                 events.append(('move', worm))
@@ -579,6 +616,18 @@ class Arena:
         if self.finished:
             events.append(('finish',))
         return events
+
+    def check_movers(self, worms, events):
+        """Препятствие могло само наехать на голову между шагами змейки."""
+        for worm in worms:
+            (x0, y0), (x, y) = worm.trail[-2:]
+            part = min(1.0, worm.progress)
+            point = x0 + (x - x0) * part, y0 + (y - y0) * part
+            if any(mover.hits(point, self.clock) for mover in self.movers):
+                worm.crashed = True
+                events.append(('crash', worm, 'wall'))
+                self.finish('crash')
+                return
 
     def conclude(self, reason, moment):
         """Матч решён. По сети сперва узнаём, что к этому моменту успел соперник."""

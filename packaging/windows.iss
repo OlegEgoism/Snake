@@ -40,3 +40,11 @@ Name: "{autodesktop}\Змейка"; Filename: "{app}\zmeika.exe"; Tasks: desktop
 
 [Run]
 Filename: "{app}\zmeika.exe"; Description: "{cm:LaunchProgram,Змейка}"; Flags: nowait postinstall skipifsilent
+; Игра обновляет себя сама: ставит новую версию без вопросов и просит запустить её
+Filename: "{app}\zmeika.exe"; Flags: nowait skipifnotsilent; Check: Relaunch
+
+[Code]
+function Relaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;

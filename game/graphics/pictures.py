@@ -193,6 +193,71 @@ def space(canvas):
     canvas.circle((230, 230, 236), 13.4, 20.4, 0.9)
 
 
+def snow(canvas):
+    rng = Random(21)
+    canvas.gradient((96, 116, 158), (128, 150, 186), (150, 172, 202))
+    for i in range(6):
+        color = (142, 164, 196) if i % 2 else (156, 178, 206)
+        canvas.hill(color, 16 + i * 19, 4, 13 + i, i * 1.9)
+    for x, y, size in ((11, 40, 1), (68, 34, 1.2), (70, 78, 1), (9, 92, 1.2), (44, 58, 0.8)):
+        canvas.line((92, 78, 84), 1.4 * size, (x, y), (x, y - 3 * size))
+        for i in range(3):
+            top, wide = y - (6 + i * 3.4) * size, (5.4 - i * 1.4) * size
+            canvas.polygon(
+                (70, 110, 116), (x - wide, top + 4.4 * size), (x + wide, top + 4.4 * size),
+                (x, top - 1.6 * size),
+            )
+            canvas.polygon(
+                (196, 212, 230), (x - wide * 0.45, top + 1.2 * size),
+                (x + wide * 0.45, top + 1.2 * size), (x, top - 1.6 * size),
+            )
+    for _ in range(120):
+        canvas.circle((206, 220, 236), rng.uniform(1, 79), rng.uniform(1, 119),
+                      rng.choice((0.3, 0.45, 0.6)))
+
+
+def forest(canvas):
+    rng = Random(31)
+    canvas.gradient((34, 62, 58), (30, 54, 50), (26, 46, 44))
+    for _ in range(46):
+        x, y = rng.uniform(0, 80), rng.uniform(0, 120)
+        color = rng.choice(((38, 72, 60), (44, 80, 62), (30, 62, 58)))
+        for dx, dy, radius in ((0, 0, 4.5), (-3, 2, 3.4), (3, 2, 3.4), (0, 3, 3.6)):
+            canvas.circle(color, x + dx, y + dy, radius)
+        canvas.circle(mix(color, (120, 170, 110), 0.16), x - 1, y - 1, 2.2)
+    for _ in range(12):
+        x, y = rng.uniform(5, 75), rng.uniform(6, 114)
+        canvas.line((150, 140, 124), 1, (x, y), (x, y - 2))
+        canvas.ellipse((150, 104, 74), x, y - 2.4, 4, 2.4)
+        canvas.circle((206, 188, 150), x - 0.7, y - 2.7, 0.4)
+    for _ in range(26):  # светлячки
+        x, y = rng.uniform(2, 78), rng.uniform(2, 118)
+        canvas.circle((70, 96, 62), x, y, 1.1)
+        canvas.circle((206, 214, 126), x, y, 0.45)
+
+
+def volcano(canvas):
+    rng = Random(41)
+    canvas.gradient((58, 36, 52), (52, 34, 44), (38, 28, 38))
+    canvas.polygon((74, 52, 58), (6, 46), (30, 12), (46, 12), (74, 46))
+    canvas.polygon((92, 64, 64), (30, 12), (38, 12), (34, 46), (6, 46))
+    canvas.ellipse((214, 126, 60), 38, 12.4, 15, 3)
+    for shift, length in ((-3, 20), (1, 30), (5, 16)):
+        flow = [(38 + shift + 1.6 * math.sin(i / 3), 13 + i) for i in range(length)]
+        canvas.line((196, 108, 50), 1.7, *flow)
+        canvas.line((232, 164, 78), 0.7, *flow)
+    for i in range(4):
+        canvas.hill((58 - i * 5, 42 - i * 3, 50 - i * 3), 48 + i * 19, 3, 10 + i * 2, i * 2.3)
+        crack = [
+            (x, 57 + i * 19 + 2.4 * math.sin(x / 7 + i * 2) + rng.uniform(-0.8, 0.8))
+            for x in range(4 + i * 5, 60 + i * 4, 3)
+        ]
+        canvas.line((132, 70, 46), 1.1, *crack)
+        canvas.line((206, 128, 60), 0.4, *crack)
+    for _ in range(40):
+        canvas.circle((178, 116, 78), rng.uniform(2, 78), rng.uniform(2, 118), 0.35)
+
+
 def shade_dark(color):
     return mix(color, (0, 0, 0), 0.4)
 
@@ -205,7 +270,11 @@ PAINTERS = {
     'ocean': ocean,
     'desert': desert,
     'space': space,
+    'snow': snow,
+    'forest': forest,
+    'volcano': volcano,
 }
+JOURNEY_ONLY = 'snow', 'forest', 'volcano'  # их видно только на уровнях путешествия
 ready = {}
 
 

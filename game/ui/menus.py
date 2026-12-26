@@ -1,5 +1,5 @@
 """Состав экранов: какие кнопки где стоят."""
-from game.core.journey import LEVELS, LEVELS_IN_WORLD, WORLDS
+from game.core.journey import LEVELS, LEVELS_IN_WORLD, WORLDS, WORLDS_ON_PAGE
 from game.core.records import MAX_PLAYERS
 from game.settings import BONUSES, CONTROLS, VOLUMES
 from game.ui.widgets import (
@@ -93,6 +93,7 @@ class Menus:
             'players': [],
             'records': [],
             'journey': [],
+            'update': [],
             'entry': [
                 Button((20, 80, 52, 10), 'done', self.finish_entry, 'gold'),
                 Button((20, 92, 52, 10), 'cancel', self.close_entry),
@@ -216,14 +217,34 @@ class Menus:
         self.screens['records'] = rows
 
     def make_journey(self):
+        first = self.journey_page * WORLDS_ON_PAGE
+        worlds = WORLDS[first:first + WORLDS_ON_PAGE]
         # Столбцами, чтобы стрелки вверх и вниз вели в соседний мир
         self.screens['journey'] = [
             LevelButton(
                 (15 + place * 13, 38 + world * 19, 10, 12), levels[place],
                 lambda level=levels[place]: self.start_level(level),
             )
-            for place in range(LEVELS_IN_WORLD) for world, (_, levels) in enumerate(WORLDS)
-        ] + [Button((20, 114, 52, 10), 'back', self.close_journey, 'gold')]
+            for place in range(LEVELS_IN_WORLD) for world, (_, levels) in enumerate(worlds)
+        ] + [
+            Button((20, 114, 12, 10), '', lambda: self.flip_journey(-1), icon='left'),
+            Button((34, 114, 24, 10), 'back', self.close_journey, 'gold'),
+            Button((60, 114, 12, 10), '', lambda: self.flip_journey(1), icon='right'),
+        ]
+
+    def make_update(self):
+        """Кнопки зависят от того, что происходит с обновлением."""
+        state, by_hand = self.updates.state, self.updates.kind is None
+        rows = []
+        if state in ('found', 'failed') and not by_hand:
+            label = 'update_now' if state == 'found' else 'again'
+            rows.append(Button((20, 84, 52, 10), label, self.updates.start, 'gold'))
+        if state == 'loading':
+            rows.append(Button((20, 96, 52, 10), 'cancel', self.cancel_update))
+        elif state in ('found', 'failed'):
+            rows.append(Button((20, 96, 52, 10), 'update_later', self.close_update))
+        self.screens['update'] = rows
+        self.focus = 0
 
     def make_game_over(self):
         if self.level:

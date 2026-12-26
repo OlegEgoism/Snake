@@ -17,7 +17,7 @@ Download the game from the [releases page](https://github.com/OlegEgoism/Snake/r
 - **Ubuntu, Debian, Mint:** download the `….deb` file and open it, or install it with `sudo apt install ./file-name.deb`.
 - **Other Linux systems:** unpack `….tar.gz` and run `zmeika` from the folder.
 
-To update, install the new version over the old one. Your records and settings are kept: they are stored in your user folder, `%APPDATA%\zmeika` on Windows, `~/Library/Application Support/zmeika` on Mac and `~/.local/share/zmeika` on Linux. They also stay when you uninstall the game.
+From version 1.2.0 the game tells you about updates itself: when a new version is out, an “Update to …” button appears in the main menu. On start the game only asks GitHub for the latest version number; it downloads and installs nothing until you click. The downloaded file is checked against the checksum on the releases page. On a Mac you still drag the new version to Applications yourself. You can also install a new version over the old one by hand. Your records and settings are kept: they are stored in your user folder, `%APPDATA%\zmeika` on Windows, `~/Library/Application Support/zmeika` on Mac and `~/.local/share/zmeika` on Linux. They also stay when you uninstall the game.
 
 ### Features
 
@@ -27,7 +27,7 @@ To update, install the new version over the old one. Your records and settings a
   - style: Embroidery, Paper, Neon, Pixels;
   - background: No picture, Stadium, Meadow, Ocean, Desert, Space;
   - snake: Coral, Python, Cobra, Candy, Skeleton, Rainbow.
-- **Journey**: 20 levels in four worlds, with walls and gates that open and close. Collect the required apples; you get up to three stars, depending on your time. Each level opens after the previous one, every player has their own stars, and levels do not count towards the Top 10.
+- **Journey**: 40 levels in eight worlds, with walls, gates that open and close, and obstacles that move. Collect the required apples; you get up to three stars, depending on your time. Each level opens after the previous one, every player has their own stars, and levels do not count towards the Top 10.
 - **Bonuses**: a banana, a mine, a lemon and a golden apple, plus poops and tail theft in matches. Each can be turned off.
 - **Illustrated guide**: “How to play” in the main menu, six pages.
 - **Speed** (Settings → Speed): five levels, from 1 to 5. Apples speed the snake up gradually, by no more than 1.6 times. Online, the choice of the player who created the game applies.
@@ -129,6 +129,7 @@ game/
   paths.py            where files are stored
   translations.py     texts in six languages
   about.py            version and author
+  updates.py          in-game updates
   check.py            self-check of a packaged game
   core/               rules: field and snakes (arena.py), levels (journey.py), players and records (records.py)
   network/            home network (connection.py), server (relay.py), match (session.py, play.py)
@@ -140,14 +141,14 @@ docs/                 screenshots for this README
 packaging/            builds for Windows, Mac and Linux
 ```
 
-To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.1.0`, to GitHub. The game is then built, checked and published on the releases page automatically.
+To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.2.0`, to GitHub. The game is then built, checked and published on the releases page automatically.
 
 ```bash
-git tag v1.1.0
+git tag v1.2.0
 ```
 
 ```bash
-git push origin v1.1.0
+git push origin v1.2.0
 ```
 
 To extend the game:
@@ -156,7 +157,7 @@ To extend the game:
 - a style: add a class to `ARTS` in `graphics/styles.py`;
 - a background: add a function to `PAINTERS` in `graphics/pictures.py`;
 - a snake: add its colours to `SNAKES` in `graphics/art.py`;
-- a Journey level: change or replace one in `WORLDS` in `core/journey.py`.
+- a Journey world: add five levels to the end of `WORLDS` in `core/journey.py`.
 
 New styles, backgrounds and snakes also need a name in `translations.py`.
 
@@ -181,7 +182,7 @@ The game version is shown at the bottom of the main menu.
 - **Ubuntu, Debian, Mint:** скачайте файл `….deb` и откройте его или установите командой `sudo apt install ./имя-файла.deb`.
 - **Другой Linux:** распакуйте `….tar.gz` и запустите `zmeika` из папки.
 
-Чтобы обновить игру, установите новую версию поверх старой. Рекорды и настройки сохранятся: они лежат в папке пользователя, `%APPDATA%\zmeika` в Windows, `~/Library/Application Support/zmeika` на Mac и `~/.local/share/zmeika` в Linux. При удалении игры они тоже остаются.
+Начиная с версии 1.2.0 игра сама сообщает об обновлениях: когда выходит новая версия, в главном меню появляется кнопка «Обновить до …». При запуске игра только узнаёт на GitHub номер последней версии, а скачивает и ставит её лишь после нажатия. Скачанный файл она сверяет с контрольной суммой со страницы загрузки. На Mac новую версию нужно самому перетащить в «Программы». Можно и вручную установить новую версию поверх старой. Рекорды и настройки сохранятся: они лежат в папке пользователя, `%APPDATA%\zmeika` в Windows, `~/Library/Application Support/zmeika` на Mac и `~/.local/share/zmeika` в Linux. При удалении игры они тоже остаются.
 
 ### Возможности
 
@@ -191,7 +192,7 @@ The game version is shown at the bottom of the main menu.
   - стиль: вышивка, бумага, неон, пиксели;
   - фон поля: без картинки, стадион, луг, море, пустыня, космос;
   - змейка: коралловая, питон, кобра, карамель, скелет, радуга.
-- **Путешествие**: 20 уровней в четырёх мирах, со стенами и шлюзами, которые открываются и закрываются. Соберите нужное число яблок; за скорость дают до трёх звёзд. Уровень открывается после предыдущего, звёзды у каждого игрока свои, в Топ-10 уровни не входят.
+- **Путешествие**: 40 уровней в восьми мирах, со стенами, шлюзами, которые открываются и закрываются, и движущимися препятствиями. Соберите нужное число яблок; за скорость дают до трёх звёзд. Уровень открывается после предыдущего, звёзды у каждого игрока свои, в Топ-10 уровни не входят.
 - **Бонусы**: банан, мина, лимон и золотое яблоко, а в матчах ещё какашки и кража хвоста. Каждый можно выключить.
 - **Инструкция с картинками**: «Как играть» в главном меню, шесть страниц.
 - **Скорость** (Настройки → Скорость): пять уровней, от 1 до 5. От яблок змейка разгоняется плавно, не больше чем в 1,6 раза. По сети действует выбор того, кто создал игру.
@@ -293,6 +294,7 @@ game/
   paths.py            где лежат файлы
   translations.py     тексты на шести языках
   about.py            версия и автор
+  updates.py          обновление игры
   check.py            самопроверка собранной игры
   core/               правила: поле и змейки (arena.py), уровни (journey.py), игроки и рекорды (records.py)
   network/            домашняя сеть (connection.py), сервер (relay.py), матч (session.py, play.py)
@@ -304,14 +306,14 @@ docs/                 скриншоты для README
 packaging/            сборка для Windows, Mac и Linux
 ```
 
-Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.1.0`: игра соберётся, проверится и появится на странице загрузки сама.
+Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.2.0`: игра соберётся, проверится и появится на странице загрузки сама.
 
 ```bash
-git tag v1.1.0
+git tag v1.2.0
 ```
 
 ```bash
-git push origin v1.1.0
+git push origin v1.2.0
 ```
 
 Как дополнить игру:
@@ -320,7 +322,7 @@ git push origin v1.1.0
 - стиль — добавьте класс в `ARTS` в `graphics/styles.py`;
 - картинку поля — добавьте функцию в `PAINTERS` в `graphics/pictures.py`;
 - змейку — добавьте раскраску в `SNAKES` в `graphics/art.py`;
-- уровень путешествия — измените или замените его в `WORLDS` в `core/journey.py`.
+- мир путешествия — допишите пять уровней в конец `WORLDS` в `core/journey.py`.
 
 Для новых стилей, картинок и змеек нужно ещё название в `translations.py`.
 

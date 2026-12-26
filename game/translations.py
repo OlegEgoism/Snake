@@ -142,6 +142,24 @@ TEXTS = {
         'level_try': 'Попробуйте ещё раз',
         'gold': 'Золотое яблоко',
         'gold_about': '+5, но убегает: догоняйте с ускорением',
+        'update_button': 'Обновить до {}',
+        'sign_update': ('ОБНОВЛЕНИЕ',),
+        'update_title': 'Вышла версия {}',
+        'update_keep': 'Сейчас у вас {}. Рекорды и настройки сохранятся.',
+        'update_how_windows': 'Игра закроется, обновится и откроется сама.',
+        'update_how_folder': 'Игра закроется, обновится и откроется сама.',
+        'update_how_mac': 'Откроется окно с новой версией: перетащите её в «Программы».',
+        'update_how_deb': 'Система спросит ваш пароль, потом игра откроется снова.',
+        'update_how_None': 'Скачайте новую версию со страницы загрузки на GitHub.',
+        'update_now': 'Обновить',
+        'update_later': 'Позже',
+        'update_loading': 'Скачиваем: {1}%',
+        'update_installing': 'Устанавливаем…',
+        'update_failed': 'Не получилось обновить.',
+        'update_by_hand': 'Попробуйте ещё раз или скачайте новую версию вручную.',
+        'picture_snow': 'Зима',
+        'picture_forest': 'Лес',
+        'picture_volcano': 'Вулкан',
         'help': 'Как играть',
         'sign_help': ('КАК ИГРАТЬ',),
         'tail': 'Кража хвоста',
@@ -172,7 +190,7 @@ TEXTS = {
                 'Клавиши 1–4 показывают сопернику реакцию.',
             )),
             ('Что ещё есть', (
-                '«Путешествие» — 20 уровней со стенами и шлюзами, до трёх звёзд за '
+                '«Путешествие» — 40 уровней со стенами и шлюзами, до трёх звёзд за '
                 'каждый.',
                 'Создайте игроков: у каждого свои рекорды. Лучшие игры лежат в «Рекордах», их '
                 'можно подписать.',
@@ -345,6 +363,24 @@ TEXTS = {
         'level_try': 'Give it another try',
         'gold': 'Golden apple',
         'gold_about': '+5, but it runs away: boost to catch it',
+        'update_button': 'Update to {}',
+        'sign_update': ('UPDATE',),
+        'update_title': 'Version {} is out',
+        'update_keep': 'You have {}. Your records and settings are kept.',
+        'update_how_windows': 'The game will close, update and open again by itself.',
+        'update_how_folder': 'The game will close, update and open again by itself.',
+        'update_how_mac': 'A window with the new version will open: drag it to Applications.',
+        'update_how_deb': 'The system will ask for your password, then the game opens again.',
+        'update_how_None': 'Download the new version from the releases page on GitHub.',
+        'update_now': 'Update',
+        'update_later': 'Later',
+        'update_loading': 'Downloading: {1}%',
+        'update_installing': 'Installing…',
+        'update_failed': 'The update did not work.',
+        'update_by_hand': 'Try again or download the new version by hand.',
+        'picture_snow': 'Winter',
+        'picture_forest': 'Forest',
+        'picture_volcano': 'Volcano',
         'help': 'How to play',
         'sign_help': ('HOW TO PLAY',),
         'tail': 'Tail theft',
@@ -375,7 +411,7 @@ TEXTS = {
                 'Keys 1–4 show a reaction to your opponent.',
             )),
             ('What else', (
-                '“Journey” has 20 levels with walls and gates, up to three stars '
+                '“Journey” has 40 levels with walls and gates, up to three stars '
                 'each.',
                 'Create players: each has their own records. The best games are in the Top '
                 '10, and you can add notes.',
@@ -548,6 +584,24 @@ TEXTS = {
         'level_try': 'Inténtalo otra vez',
         'gold': 'Manzana dorada',
         'gold_about': '+5, pero huye: acelera para alcanzarla',
+        'update_button': 'Actualizar a {}',
+        'sign_update': ('NOVEDAD',),
+        'update_title': 'Ya está la versión {}',
+        'update_keep': 'Tienes la {}. Tus récords y ajustes se conservan.',
+        'update_how_windows': 'El juego se cerrará, se actualizará y volverá a abrirse solo.',
+        'update_how_folder': 'El juego se cerrará, se actualizará y volverá a abrirse solo.',
+        'update_how_mac': 'Se abrirá una ventana con la nueva versión: arrástrala a Aplicaciones.',
+        'update_how_deb': 'El sistema pedirá tu contraseña y el juego se abrirá de nuevo.',
+        'update_how_None': 'Descarga la nueva versión desde la página de GitHub.',
+        'update_now': 'Actualizar',
+        'update_later': 'Más tarde',
+        'update_loading': 'Descargando: {1}%',
+        'update_installing': 'Instalando…',
+        'update_failed': 'No se pudo actualizar.',
+        'update_by_hand': 'Inténtalo otra vez o descarga la nueva versión a mano.',
+        'picture_snow': 'Invierno',
+        'picture_forest': 'Bosque',
+        'picture_volcano': 'Volcán',
         'help': 'Cómo jugar',
         'sign_help': ('CÓMO JUGAR',),
         'tail': 'Robo de cola',
@@ -578,7 +632,7 @@ TEXTS = {
                 'Las teclas 1–4 muestran una reacción al rival.',
             )),
             ('Qué más hay', (
-                '«Viaje»: 20 niveles con muros y compuertas, hasta tres estrellas cada '
+                '«Viaje»: 40 niveles con muros y compuertas, hasta tres estrellas cada '
                 'uno.',
                 'Crea jugadores: cada uno tiene sus récords. Las mejores partidas están en '
                 '«Récords» y admiten notas.',
@@ -751,6 +805,27 @@ TEXTS = {
         'level_try': 'Versuch es noch einmal',
         'gold': 'Goldener Apfel',
         'gold_about': '+5, läuft aber weg: mit Tempo fangen',
+        'update_button': 'Update auf {}',
+        'sign_update': ('UPDATE',),
+        'update_title': 'Version {} ist da',
+        'update_keep': 'Du hast {}. Rekorde und Einstellungen bleiben erhalten.',
+        'update_how_windows': 'Das Spiel schließt sich, wird aktualisiert und startet neu.',
+        'update_how_folder': 'Das Spiel schließt sich, wird aktualisiert und startet neu.',
+        'update_how_mac': (
+            'Ein Fenster mit der neuen Version öffnet sich: Zieh sie in '
+            '„Programme“.'
+        ),
+        'update_how_deb': 'Das System fragt nach deinem Passwort, dann startet das Spiel neu.',
+        'update_how_None': 'Lade die neue Version von der Downloadseite auf GitHub.',
+        'update_now': 'Aktualisieren',
+        'update_later': 'Später',
+        'update_loading': 'Lädt: {1} %',
+        'update_installing': 'Wird installiert…',
+        'update_failed': 'Das Update hat nicht geklappt.',
+        'update_by_hand': 'Versuch es noch einmal oder lade die neue Version selbst herunter.',
+        'picture_snow': 'Winter',
+        'picture_forest': 'Wald',
+        'picture_volcano': 'Vulkan',
         'help': 'Anleitung',
         'sign_help': ('ANLEITUNG',),
         'tail': 'Schwanzklau',
@@ -781,7 +856,7 @@ TEXTS = {
                 'Die Tasten 1–4 zeigen dem Gegner eine Reaktion.',
             )),
             ('Was es noch gibt', (
-                '„Reise“: 20 Levels mit Mauern und Schleusen, je bis zu drei '
+                '„Reise“: 40 Levels mit Mauern und Schleusen, je bis zu drei '
                 'Sterne.',
                 'Lege Spieler an: Jeder hat eigene Rekorde. Die besten Spiele stehen unter '
                 '„Rekorde“, auch mit Notiz.',
@@ -954,6 +1029,27 @@ TEXTS = {
         'level_try': 'Essayez encore une fois',
         'gold': 'Pomme d’or',
         'gold_about': '+5, mais elle fuit : accélérez pour l’attraper',
+        'update_button': 'Passer à la {}',
+        'sign_update': ('NOUVEAU',),
+        'update_title': 'La version {} est sortie',
+        'update_keep': 'Vous avez la {}. Vos records et réglages sont conservés.',
+        'update_how_windows': 'Le jeu va se fermer, se mettre à jour et se rouvrir tout seul.',
+        'update_how_folder': 'Le jeu va se fermer, se mettre à jour et se rouvrir tout seul.',
+        'update_how_mac': (
+            'Une fenêtre va s’ouvrir : glissez la nouvelle version dans '
+            'Applications.'
+        ),
+        'update_how_deb': 'Le système demandera votre mot de passe, puis le jeu se rouvrira.',
+        'update_how_None': 'Téléchargez la nouvelle version depuis la page GitHub.',
+        'update_now': 'Mettre à jour',
+        'update_later': 'Plus tard',
+        'update_loading': 'Téléchargement : {1} %',
+        'update_installing': 'Installation…',
+        'update_failed': 'La mise à jour a échoué.',
+        'update_by_hand': 'Réessayez ou téléchargez la nouvelle version vous-même.',
+        'picture_snow': 'Hiver',
+        'picture_forest': 'Forêt',
+        'picture_volcano': 'Volcan',
         'help': 'Aide',
         'sign_help': ('AIDE',),
         'tail': 'Vol de queue',
@@ -984,7 +1080,7 @@ TEXTS = {
                 'Les touches 1–4 montrent une réaction à l’adversaire.',
             )),
             ('Et aussi', (
-                '«\xa0Voyage\xa0» : 20 niveaux avec murs et écluses, jusqu’à trois '
+                '«\xa0Voyage\xa0» : 40 niveaux avec murs et écluses, jusqu’à trois '
                 'étoiles chacun.',
                 'Créez des joueurs : chacun a ses records. Les meilleures parties sont dans '
                 '«\xa0Records\xa0», avec vos notes.',
@@ -1157,6 +1253,24 @@ TEXTS = {
         'level_try': 'Tente mais uma vez',
         'gold': 'Maçã dourada',
         'gold_about': '+5, mas foge: acelere para pegar',
+        'update_button': 'Atualizar para {}',
+        'sign_update': ('ATUALIZAR',),
+        'update_title': 'Saiu a versão {}',
+        'update_keep': 'Você tem a {}. Seus recordes e ajustes serão mantidos.',
+        'update_how_windows': 'O jogo vai fechar, atualizar e abrir de novo sozinho.',
+        'update_how_folder': 'O jogo vai fechar, atualizar e abrir de novo sozinho.',
+        'update_how_mac': 'Uma janela vai se abrir: arraste a nova versão para Aplicativos.',
+        'update_how_deb': 'O sistema vai pedir sua senha e depois o jogo abre de novo.',
+        'update_how_None': 'Baixe a nova versão na página do GitHub.',
+        'update_now': 'Atualizar',
+        'update_later': 'Mais tarde',
+        'update_loading': 'Baixando: {1}%',
+        'update_installing': 'Instalando…',
+        'update_failed': 'Não foi possível atualizar.',
+        'update_by_hand': 'Tente de novo ou baixe a nova versão manualmente.',
+        'picture_snow': 'Inverno',
+        'picture_forest': 'Floresta',
+        'picture_volcano': 'Vulcão',
         'help': 'Como jogar',
         'sign_help': ('COMO JOGAR',),
         'tail': 'Roubo de cauda',
@@ -1187,7 +1301,7 @@ TEXTS = {
                 'As teclas 1–4 mostram uma reação ao rival.',
             )),
             ('O que mais tem', (
-                '“Viagem” tem 20 níveis com muros e comportas, até três estrelas '
+                '“Viagem” tem 40 níveis com muros e comportas, até três estrelas '
                 'cada.',
                 'Crie jogadores: cada um tem seus recordes. Os melhores jogos ficam em '
                 '“Recordes” e aceitam notas.',

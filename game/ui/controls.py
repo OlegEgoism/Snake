@@ -349,7 +349,7 @@ class Controls:
         elif key == pygame.K_SPACE and not in_menu:
             self.toggle_pause()
         elif key in CONFIRM_KEYS and in_menu:
-            if self.card_visible():
+            if self.card_visible() and self.screens[self.state]:
                 self.screens[self.state][self.focus].press(self)
         elif action and in_menu:
             self.move_focus(action)
@@ -384,13 +384,18 @@ class Controls:
             self.close_help()
         elif self.state == 'journey':
             self.close_journey()
+        elif self.state == 'update':
+            if self.updates.state == 'loading':
+                self.cancel_update()
+            elif self.updates.state in ('found', 'failed'):
+                self.close_update()
         elif self.state == 'game_over' and self.level:
             self.open_journey(self.level.number)
         elif self.state in ('game_over', 'net', 'lobby'):
             self.go_to_menu()
 
     def move_focus(self, action):
-        if not self.card_visible():
+        if not self.card_visible() or not self.screens[self.state]:
             return
         if self.state == 'help' and action in ('left', 'right'):
             self.flip_help(1 if action == 'right' else -1)
