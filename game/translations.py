@@ -64,6 +64,7 @@ TEXTS = {
         'sign_draw': ('НИЧЬЯ',),
         'duel_winner': 'Победитель: {}',
         'duel_crashed': 'Столкновение: {}',
+        'duel_crash_rule': 'Кто врезался, тот сразу проиграл',
         'duel_reason_crash': 'Обе змейки врезались',
         'duel_reason_time': 'Время вышло',
         'duel_reason_apples': 'Нужное число яблок собрано',
@@ -144,7 +145,8 @@ TEXTS = {
                 'Любой можно выключить: Настройки, Бонусы.',
             )),
             ('Игра вдвоём', (
-                'Кто собрал больше яблок, тот и победил. Змейки проходят друг через друга.',
+                'Побеждает тот, у кого больше яблок. Но кто врезался в стену или в себя, '
+                'тот сразу проиграл. Друг через друга змейки проходят.',
                 'Коснитесь кончика чужого хвоста — заберёте яблоко. За 5 яблок — какашка: '
                 'сопернику она стоит 5 очков.',
             )),
@@ -248,6 +250,7 @@ TEXTS = {
         'sign_draw': ('DRAW',),
         'duel_winner': 'Winner: {}',
         'duel_crashed': 'Crashed: {}',
+        'duel_crash_rule': 'Whoever crashes loses at once',
         'duel_reason_crash': 'Both snakes crashed',
         'duel_reason_time': 'Time is up',
         'duel_reason_apples': 'Apple goal reached',
@@ -328,7 +331,8 @@ TEXTS = {
                 'Any of them can be turned off: Settings, Bonuses.',
             )),
             ('Two players', (
-                'Whoever collects more apples wins. Snakes pass through each other.',
+                'Whoever collects more apples wins. But if you hit a wall or yourself, '
+                'you lose at once. Snakes pass through each other.',
                 'Touch the tip of the rival’s tail to take an apple. Every 5 apples give you '
                 'a poop: it costs the rival 5 points.',
             )),
@@ -432,6 +436,7 @@ TEXTS = {
         'sign_draw': ('EMPATE',),
         'duel_winner': 'Gana: {}',
         'duel_crashed': 'Ha chocado: {}',
+        'duel_crash_rule': 'Quien choca pierde al instante',
         'duel_reason_crash': 'Las dos serpientes han chocado',
         'duel_reason_time': 'Se acabó el tiempo',
         'duel_reason_apples': 'Objetivo de manzanas alcanzado',
@@ -512,7 +517,8 @@ TEXTS = {
                 'Puedes desactivarlos: Ajustes, Extras.',
             )),
             ('Dos jugadores', (
-                'Gana quien consigue más manzanas. Las serpientes se atraviesan.',
+                'Gana quien consigue más manzanas. Pero si chocas con la pared o contigo, '
+                'pierdes al instante. Las serpientes se atraviesan.',
                 'Toca la punta de la cola rival y quítale una manzana. Cada 5 manzanas te dan '
                 'una caca: al rival le cuesta 5 puntos.',
             )),
@@ -616,6 +622,7 @@ TEXTS = {
         'sign_draw': ('REMIS',),
         'duel_winner': 'Sieger: {}',
         'duel_crashed': 'Zusammenstoß: {}',
+        'duel_crash_rule': 'Wer kollidiert, verliert sofort',
         'duel_reason_crash': 'Beide Schlangen sind kollidiert',
         'duel_reason_time': 'Die Zeit ist um',
         'duel_reason_apples': 'Genug Äpfel gesammelt',
@@ -696,8 +703,8 @@ TEXTS = {
                 'Du kannst sie einzeln abschalten: Optionen, Boni.',
             )),
             ('Zwei Spieler', (
-                'Wer mehr Äpfel sammelt, gewinnt. Die Schlangen kriechen durcheinander '
-                'hindurch.',
+                'Wer mehr Äpfel sammelt, gewinnt. Aber wer die Wand oder sich selbst trifft, '
+                'verliert sofort. Die Schlangen kriechen durcheinander hindurch.',
                 'Berühre die Schwanzspitze des Gegners und klau einen Apfel. Je 5 Äpfel gibt '
                 'es ein Häufchen: Es kostet den Gegner 5 Punkte.',
             )),
@@ -801,6 +808,7 @@ TEXTS = {
         'sign_draw': ('ÉGALITÉ',),
         'duel_winner': 'Vainqueur : {}',
         'duel_crashed': 'Collision : {}',
+        'duel_crash_rule': 'En cas de collision, on perd aussitôt',
         'duel_reason_crash': 'Les deux serpents se sont écrasés',
         'duel_reason_time': 'Le temps est écoulé',
         'duel_reason_apples': 'Objectif de pommes atteint',
@@ -881,7 +889,8 @@ TEXTS = {
                 'Vous pouvez les désactiver : Options, Bonus.',
             )),
             ('Deux joueurs', (
-                'Celui qui ramasse le plus de pommes gagne. Les serpents se traversent.',
+                'Celui qui ramasse le plus de pommes gagne. Mais si vous touchez un mur ou '
+                'vous-même, vous perdez aussitôt. Les serpents se traversent.',
                 'Touchez le bout de la queue adverse pour voler une pomme. Toutes les 5 '
                 'pommes, une crotte : elle coûte 5 points à l’adversaire.',
             )),
@@ -985,6 +994,7 @@ TEXTS = {
         'sign_draw': ('EMPATE',),
         'duel_winner': 'Vencedor: {}',
         'duel_crashed': 'Bateu: {}',
+        'duel_crash_rule': 'Quem bate perde na hora',
         'duel_reason_crash': 'As duas cobrinhas bateram',
         'duel_reason_time': 'O tempo acabou',
         'duel_reason_apples': 'Meta de maçãs atingida',
@@ -1065,7 +1075,8 @@ TEXTS = {
                 'Você pode desligar cada um: Ajustes, Extras.',
             )),
             ('Dois jogadores', (
-                'Vence quem juntar mais maçãs. As cobrinhas passam uma pela outra.',
+                'Vence quem juntar mais maçãs. Mas quem bate na parede ou em si mesmo '
+                'perde na hora. As cobrinhas passam uma pela outra.',
                 'Toque na ponta da cauda do rival e roube uma maçã. A cada 5 maçãs você ganha '
                 'um cocô: ele custa 5 pontos ao rival.',
             )),

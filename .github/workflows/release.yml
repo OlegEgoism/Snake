@@ -1,4 +1,4 @@
-# Собирает игру для Windows и Linux и выкладывает на страницу загрузки.
+# Собирает игру для Windows, Mac и Linux и выкладывает на страницу загрузки.
 # Запускается меткой версии: git tag v1.0.0 && git push origin v1.0.0
 name: Сборка
 
@@ -100,8 +100,58 @@ jobs:
           name: check-windows
           path: windows*.png
 
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: pip install pyinstaller==6.22.3 certifi -r requirements.txt
+      - run: VERSION="${GITHUB_REF_NAME#v}" pyinstaller packaging/zmeika.spec
+      - run: ./packaging/mac.sh "${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  check-mac:
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: mac
+      - name: Установить и проверить
+        run: |
+          uname -m
+          hdiutil attach -nobrowse -mountpoint /tmp/disk ./*.dmg
+          cp -R /tmp/disk/Zmeika.app /Applications/
+          hdiutil detach /tmp/disk
+          app=/Applications/Zmeika.app
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/zmeika"
+          code=0
+          "$app/Contents/MacOS/zmeika" --check "$PWD/check.txt" "$PWD/${{ matrix.runner }}.png" || code=$?
+          cat check.txt
+          test "$code" = 0
+          open "$app"
+          sleep 8
+          pgrep -x zmeika
+          screencapture -x "${{ matrix.runner }}-screen.png" || true
+          pkill -x zmeika
+      - uses: actions/upload-artifact@v7
+        with:
+          name: check-${{ matrix.runner }}
+          path: '*.png'
+
   release:
-    needs: [linux, windows]
+    needs: [linux, windows, check-mac]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -119,6 +169,7 @@ jobs:
               gh release create "$GITHUB_REF_NAME" files/*/* --prerelease --verify-tag \
                 --title "Пробная сборка ${GITHUB_REF_NAME#v}" --notes 'Для проверки.' ;;
             *)
-              gh release create "$GITHUB_REF_NAME" files/linux/* files/windows/* --verify-tag \
+              gh release create "$GITHUB_REF_NAME" files/linux/* files/windows/* files/mac/* \
+                --verify-tag \
                 --title "Змейка ${GITHUB_REF_NAME#v}" --notes-file packaging/release.md ;;
           esac

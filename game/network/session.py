@@ -428,6 +428,7 @@ class GuestSession(Session):
         self.denied = 0
         self.stolen = 0  # сколько раз хозяин украл наш хвост
         self.crashed_at = 0.0  # когда мы врезались по часам матча
+        self.wants_ready = False  # «Готов» нажат, а матч ещё не начался
 
     # --- Действия игрока ---
 
@@ -436,7 +437,7 @@ class GuestSession(Session):
             self.link.send(message)
 
     def set_ready(self):
-        self.ready[1] = True
+        self.ready[1] = self.wants_ready = True
         self.send({'t': 'ready'})
 
     def pause(self):
@@ -643,6 +644,12 @@ class GuestSession(Session):
                 rival = arena.worms[0]
                 if rival.crashed:  # показываем её там, где она врезалась
                     rival.jump((rival.trail + rival.path)[-(rival.length + HISTORY):])
+        if phase in ('play', 'pause') or (self.phase, phase) == ('over', 'lobby'):
+            self.wants_ready = False
+        elif self.wants_ready and not ready[1]:
+            # Нажатие потерялось при обрыве связи: повторяем
+            ready[1] = True
+            self.send({'t': 'ready'})
         self.phase, self.round = phase, match_round
         self.ready, self.pauses_used, self.wins = ready, used, wins
         self.paused_by = paused_by

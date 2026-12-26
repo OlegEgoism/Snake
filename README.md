@@ -13,10 +13,11 @@ A Snake game in Python and pygame-ce for one or two players, on one computer or 
 Download the game from the [releases page](https://github.com/OlegEgoism/Snake/releases/latest). You do not need Python.
 
 - **Windows 10 and 11:** download the `…-windows-setup.exe` file and run it. The game has no paid signature, so Windows may show a warning: click “More info” → “Run anyway”.
+- **Mac, Apple or Intel:** download the `…-mac.dmg` file, open it and drag the game to Applications. The game has no paid Apple signature, so macOS blocks the first launch: open System Settings → Privacy & Security and click “Open Anyway”.
 - **Ubuntu, Debian, Mint:** download the `….deb` file and open it, or install it with `sudo apt install ./file-name.deb`.
 - **Other Linux systems:** unpack `….tar.gz` and run `zmeika` from the folder.
 
-To update, install the new version over the old one. Your records and settings are kept: they are stored in your user folder, `%APPDATA%\zmeika` on Windows and `~/.local/share/zmeika` on Linux. They also stay when you uninstall the game.
+To update, install the new version over the old one. Your records and settings are kept: they are stored in your user folder, `%APPDATA%\zmeika` on Windows, `~/Library/Application Support/zmeika` on Mac and `~/.local/share/zmeika` on Linux. They also stay when you uninstall the game.
 
 ### Features
 
@@ -53,7 +54,7 @@ A bonus blinks before it disappears. Turn bonuses on and off in Settings → Bon
 
 - The snake that collects more apples wins.
 - A match lasts a set time (1, 2, 3 or 5 minutes) or goes up to 10, 15, 25 or 50 apples, and the first to collect them wins. Set this in Settings → Two players or just before a match.
-- Hit yourself or a wall and you lose.
+- Hit yourself or a wall and you lose at once, whatever the score. So you can win a match to 15 apples with only 5.
 - Snakes pass freely through each other.
 - An equal score is a draw.
 - **Poops.** Every 5 apples eaten give the snake one poop. Drop it behind your tail with `E` (first player) or `Enter` (second player). The rival loses 5 points for crawling over it. Your own is harmless: it has your snake's colour under it. Your stock is shown under the score.
@@ -132,7 +133,7 @@ game/
 server/               server for internet games
 assets/               sounds and pictures
 docs/                 screenshots for this README
-packaging/            builds for Windows and Linux
+packaging/            builds for Windows, Mac and Linux
 ```
 
 To release a new version, push a tag such as `v1.0.1` to GitHub. The game is then built, checked and published on the releases page automatically.
@@ -165,10 +166,11 @@ New styles, backgrounds and snakes also need a name in `translations.py`.
 Готовая игра лежит на [странице загрузки](https://github.com/OlegEgoism/Snake/releases/latest), Python для неё не нужен.
 
 - **Windows 10 и 11:** скачайте файл `…-windows-setup.exe` и запустите. У игры нет платной подписи, поэтому Windows может показать предупреждение: нажмите «Подробнее» → «Выполнить в любом случае».
+- **Mac с процессором Apple или Intel:** скачайте файл `…-mac.dmg`, откройте его и перетащите игру в «Программы». У игры нет платной подписи Apple, поэтому macOS не даст запустить её с первого раза: откройте «Системные настройки» → «Конфиденциальность и безопасность» и нажмите «Всё равно открыть».
 - **Ubuntu, Debian, Mint:** скачайте файл `….deb` и откройте его или установите командой `sudo apt install ./имя-файла.deb`.
 - **Другой Linux:** распакуйте `….tar.gz` и запустите `zmeika` из папки.
 
-Чтобы обновить игру, установите новую версию поверх старой. Рекорды и настройки сохранятся: они лежат в папке пользователя, `%APPDATA%\zmeika` в Windows и `~/.local/share/zmeika` в Linux. При удалении игры они тоже остаются.
+Чтобы обновить игру, установите новую версию поверх старой. Рекорды и настройки сохранятся: они лежат в папке пользователя, `%APPDATA%\zmeika` в Windows, `~/Library/Application Support/zmeika` на Mac и `~/.local/share/zmeika` в Linux. При удалении игры они тоже остаются.
 
 ### Возможности
 
@@ -205,7 +207,7 @@ New styles, backgrounds and snakes also need a name in `translations.py`.
 
 - Побеждает змейка, которая собрала больше яблок.
 - Матч идёт на время (1, 2, 3 или 5 минут) или до 10, 15, 25 или 50 яблок: побеждает тот, кто наберёт их первым. Условия задаются в Настройки → Игра вдвоём или перед матчем.
-- Врезался в себя или в стену — проиграл.
+- Врезался в себя или в стену — сразу проиграл, какой бы ни был счёт. Поэтому матч до 15 яблок можно выиграть и с пятью.
 - Друг через друга змейки проходят свободно.
 - При равном счёте — ничья.
 - **Какашки.** За каждые 5 съеденных яблок змейка получает одну какашку. Её можно отложить позади хвоста: `E` у первого игрока, `Enter` у второго. Соперник, который на неё наползёт, теряет 5 очков. Своя безвредна: под ней виден цвет вашей змейки. Запас показан под счётом.
@@ -284,7 +286,7 @@ game/
 server/               сервер для игры через интернет
 assets/               звуки и картинки
 docs/                 скриншоты для README
-packaging/            сборка для Windows и Linux
+packaging/            сборка для Windows, Mac и Linux
 ```
 
 Чтобы выпустить новую версию, отправьте на GitHub метку, например `v1.0.1`: игра соберётся, проверится и появится на странице загрузки сама.

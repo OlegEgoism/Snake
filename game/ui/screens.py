@@ -474,20 +474,25 @@ class Screens:
             color = colors.CARD_ACCENT if i == arena.winner else colors.ON_CARD
             digits = self.art.sign(str(rider.worm.score), color, scale)
             width = digits.get_width() // self.art.unit
-            self.place(digits, x - width // 2, 73, 'bottomleft')
+            self.place(digits, x - width // 2, 72, 'bottomleft')
         crashed = [name for name, rider in zip(names, self.riders) if rider.worm.crashed]
         if len(crashed) == 1:
+            # Победить так можно и с меньшим счётом, поэтому напоминаем правило
             line = texts['duel_crashed'].format(crashed[0])
+            self.text(line, 4.2, colors.CARD_ACCENT, CENTER, 74.6, max_width=62)
+            self.text(
+                texts['duel_crash_rule'], 3.4, colors.ON_CARD_SOFT, CENTER, 78.4, max_width=62
+            )
         else:
             line = texts[f'duel_reason_{arena.reason}']
-        self.text(line, 3.8, colors.ON_CARD_SOFT, CENTER, 76.5, max_width=62)
+            self.text(line, 3.8, colors.ON_CARD_SOFT, CENTER, 76, max_width=62)
         if self.session:
             wins = self.session.wins
             self.text(self.lobby_status(), 4.2, colors.ON_CARD, CENTER, 101, max_width=62)
         else:
             wins = self.records.tally(*(rider.player for rider in self.riders))
         line = f"{texts['duel_tally']}  {wins[0]} : {wins[1]}"
-        self.text(line, 4.2, colors.ON_CARD, CENTER, 81.4, max_width=62)
+        self.text(line, 4.2, colors.ON_CARD, CENTER, 82.4, max_width=62)
 
     def lobby_status(self):
         """Что происходит с соперником, одной строкой."""
@@ -555,6 +560,10 @@ class Screens:
     def draw_duel(self):
         self.draw_settings_card('sign_duel')
         self.draw_widgets()
+        self.text(
+            self.texts['duel_crash_rule'], 3.6, self.colors.ON_CARD_SOFT, CENTER, 100.2,
+            max_width=62,
+        )
 
     def draw(self):
         if pygame.display.get_surface().get_size() != self.dim.get_size():

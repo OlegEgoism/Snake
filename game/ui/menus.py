@@ -183,8 +183,8 @@ class Menus:
             seat_button(51, 1),
             LookPicker((20, 61, 52, 8), 'snake2', 7, bare=True),
             *self.rule_pickers(74),
-            Button((20, 101, 52, 10), 'duel_start', self.start_duel, 'gold'),
-            Button((20, 113, 52, 9), 'back', self.close_page),
+            Button((20, 103, 52, 10), 'duel_start', self.start_duel, 'gold'),
+            Button((20, 115, 52, 9), 'back', self.close_page),
         ]
 
     def make_players(self):

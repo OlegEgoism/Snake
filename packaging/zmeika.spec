@@ -3,15 +3,15 @@ import os
 import sys
 
 root = os.path.dirname(SPECPATH)
+mac = sys.platform == 'darwin'
 datas = [(os.path.join(root, 'assets'), 'assets')]
 hooks = []
 if sys.platform.startswith('linux'):
     hooks = ['certificates_linux.py']
-elif sys.platform == 'win32':
-    # На чистой Windows корневого сертификата сервера может ещё не быть
+else:
     import certifi
     datas.append((certifi.where(), '.'))
-    hooks = ['certificates_windows.py']
+    hooks = ['certificates_bundled.py']
 work = Analysis(
     [os.path.join(root, 'Snake.py')],
     pathex=[root],
@@ -21,6 +21,23 @@ work = Analysis(
 )
 program = EXE(
     PYZ(work.pure), work.scripts, exclude_binaries=True,
-    name='zmeika', console=False, icon=os.path.join(SPECPATH, 'icon.ico'),
+    name='zmeika', console=False,
+    icon=os.path.join(SPECPATH, 'icon.icns' if mac else 'icon.ico'),
+    target_arch='universal2' if mac else None,  # и для Apple, и для Intel
 )
-COLLECT(program, work.binaries, work.datas, name='zmeika')
+files = COLLECT(program, work.binaries, work.datas, name='zmeika')
+if mac:
+    version = os.environ.get('VERSION', '0').split('-')[0]
+    BUNDLE(
+        files, name='Zmeika.app', icon=os.path.join(SPECPATH, 'icon.icns'),
+        bundle_identifier='io.github.olegegoism.zmeika', version=version,
+        info_plist={
+            'CFBundleDisplayName': 'Змейка',
+            'CFBundleShortVersionString': version,
+            'CFBundleDevelopmentRegion': 'en',
+            'LSApplicationCategoryType': 'public.app-category.arcade-games',
+            'NSHighResolutionCapable': True,
+            'NSLocalNetworkUsageDescription':
+                'Play with a friend on your home network. Игра вдвоём в домашней сети.',
+        },
+    )
