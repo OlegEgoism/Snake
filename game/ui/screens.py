@@ -3,6 +3,7 @@ import math
 
 import pygame
 
+from game.about import AUTHOR, VERSION
 from game.constants import CENTER, CRASH_PAUSE, DUEL_COUNTDOWN_STEP, FIELD_X, FIELD_Y, WIDTH
 from game.core.arena import BONUS_LIFE
 from game.core.records import show_time
@@ -199,6 +200,7 @@ class Screens:
             line = self.texts['tagline']
         self.text(line, 4.6, self.colors.ON_CLOTH, CENTER, 81, max_width=70)
         self.draw_widgets()
+        self.text(f'v{VERSION}  ·  {AUTHOR}', 3.5, self.colors.ON_CLOTH, CENTER, 135, max_width=68)
 
     def draw_settings_card(self, title):
         from_pause = self.settings_from == 'paused'

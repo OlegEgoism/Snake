@@ -125,7 +125,7 @@ game/
   constants.py        screen sizes and durations
   paths.py            where files are stored
   translations.py     texts in six languages
-  about.py            version, author and project page
+  about.py            version and author
   check.py            self-check of a packaged game
   core/               rules: field and snakes (arena.py), players and records (records.py)
   network/            home network (connection.py), server (relay.py), match (session.py, play.py)
@@ -137,14 +137,14 @@ docs/                 screenshots for this README
 packaging/            builds for Windows, Mac and Linux
 ```
 
-To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.0.2`, to GitHub. The game is then built, checked and published on the releases page automatically.
+To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.0.3`, to GitHub. The game is then built, checked and published on the releases page automatically.
 
 ```bash
-git tag v1.0.2
+git tag v1.0.3
 ```
 
 ```bash
-git push origin v1.0.2
+git push origin v1.0.3
 ```
 
 To extend the game:
@@ -285,7 +285,7 @@ game/
   constants.py        размеры экрана и длительности
   paths.py            где лежат файлы
   translations.py     тексты на шести языках
-  about.py            версия, автор и страница проекта
+  about.py            версия и автор
   check.py            самопроверка собранной игры
   core/               правила: поле и змейки (arena.py), игроки и рекорды (records.py)
   network/            домашняя сеть (connection.py), сервер (relay.py), матч (session.py, play.py)
@@ -297,14 +297,14 @@ docs/                 скриншоты для README
 packaging/            сборка для Windows, Mac и Linux
 ```
 
-Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.0.2`: игра соберётся, проверится и появится на странице загрузки сама.
+Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.0.3`: игра соберётся, проверится и появится на странице загрузки сама.
 
 ```bash
-git tag v1.0.2
+git tag v1.0.3
 ```
 
 ```bash
-git push origin v1.0.2
+git push origin v1.0.3
 ```
 
 Как дополнить игру:

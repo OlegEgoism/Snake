@@ -1,7 +1,6 @@
 """Элементы интерфейса: кнопки, ползунок громкости, ряды выбора."""
 import pygame
 
-from game.about import AUTHOR, PAGE, VERSION, open_page
 from game.constants import CENTER, VOLUME_STEP
 from game.core.records import show_time
 from game.settings import CONTROLS, DUEL_OPTIONS, LOOKS
@@ -263,18 +262,6 @@ class TextButton(Button):
         if focused:
             game.pointer(self.rect.x - 5, self.rect.centery)
         game.patch_text(self.rect, style, self.get_text(), 5.6, 6)
-
-
-class AboutLine(Button):
-    """Строка внизу меню: версия, автор и ссылка на проект."""
-
-    def __init__(self, rect):
-        super().__init__(rect, '', open_page)
-
-    def draw(self, game, focused):
-        line = f"v{VERSION}  ·  {AUTHOR}  ·  {PAGE.removeprefix('https://')}"
-        color = game.colors.ACCENT if focused else game.colors.ON_CLOTH
-        game.text(line, 3.5, color, *self.rect.center, max_width=self.rect.width)
 
 
 class BonusSwitch:

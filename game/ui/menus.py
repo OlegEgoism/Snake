@@ -2,7 +2,7 @@
 from game.core.records import MAX_PLAYERS
 from game.settings import BONUSES, CONTROLS, VOLUMES
 from game.ui.widgets import (
-    AboutLine, BonusSwitch, Button, ChoicePicker, KeyButton, LanguagePicker, LookPicker, RecordRow, TextButton,
+    BonusSwitch, Button, ChoicePicker, KeyButton, LanguagePicker, LookPicker, RecordRow, TextButton,
     VolumeSlider,
 )
 
@@ -32,7 +32,6 @@ class Menus:
                 Button((47, 115, 25, 8), 'settings', self.open_settings),
                 Button((20, 125, 25, 8), 'help', self.open_help),
                 Button((47, 125, 25, 8), 'quit', self.quit),
-                AboutLine((12, 133, 68, 4)),
             ],
             'playing': [],
             'paused': column(
