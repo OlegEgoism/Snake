@@ -17,7 +17,7 @@ Download the game from the [releases page](https://github.com/OlegEgoism/Snake/r
 - **Ubuntu, Debian, Mint:** download the `….deb` file and open it, or install it with `sudo apt install ./file-name.deb`.
 - **Other Linux systems:** unpack `….tar.gz` and run `zmeika` from the folder.
 
-From version 1.2.0 the game tells you about updates itself: when a new version is out, an “Update to …” button appears in the main menu. On start the game only asks GitHub for the latest version number; it downloads and installs nothing until you click. The downloaded file is checked against the checksum on the releases page. On a Mac you still drag the new version to Applications yourself. You can also install a new version over the old one by hand. Your records and settings are kept: they are stored in your user folder, `%APPDATA%\zmeika` on Windows, `~/Library/Application Support/zmeika` on Mac and `~/.local/share/zmeika` on Linux. They also stay when you uninstall the game.
+From version 1.2.1 the game tells you about updates itself: when a new version is out, an “Update to …” button appears in the main menu. On start the game only asks GitHub for the latest version number; it downloads and installs nothing until you click. The downloaded file is checked against the checksum on the releases page. On a Mac you still drag the new version to Applications yourself. You can also install a new version over the old one by hand. Your records and settings are kept: they are stored in your user folder, `%APPDATA%\zmeika` on Windows, `~/Library/Application Support/zmeika` on Mac and `~/.local/share/zmeika` on Linux. They also stay when you uninstall the game.
 
 ### Features
 
@@ -141,14 +141,14 @@ docs/                 screenshots for this README
 packaging/            builds for Windows, Mac and Linux
 ```
 
-To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.2.0`, to GitHub. The game is then built, checked and published on the releases page automatically.
+To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.2.1`, to GitHub. The game is then built, checked and published on the releases page automatically.
 
 ```bash
-git tag v1.2.0
+git tag v1.2.1
 ```
 
 ```bash
-git push origin v1.2.0
+git push origin v1.2.1
 ```
 
 To extend the game:
@@ -182,7 +182,7 @@ The game version is shown at the bottom of the main menu.
 - **Ubuntu, Debian, Mint:** скачайте файл `….deb` и откройте его или установите командой `sudo apt install ./имя-файла.deb`.
 - **Другой Linux:** распакуйте `….tar.gz` и запустите `zmeika` из папки.
 
-Начиная с версии 1.2.0 игра сама сообщает об обновлениях: когда выходит новая версия, в главном меню появляется кнопка «Обновить до …». При запуске игра только узнаёт на GitHub номер последней версии, а скачивает и ставит её лишь после нажатия. Скачанный файл она сверяет с контрольной суммой со страницы загрузки. На Mac новую версию нужно самому перетащить в «Программы». Можно и вручную установить новую версию поверх старой. Рекорды и настройки сохранятся: они лежат в папке пользователя, `%APPDATA%\zmeika` в Windows, `~/Library/Application Support/zmeika` на Mac и `~/.local/share/zmeika` в Linux. При удалении игры они тоже остаются.
+Начиная с версии 1.2.1 игра сама сообщает об обновлениях: когда выходит новая версия, в главном меню появляется кнопка «Обновить до …». При запуске игра только узнаёт на GitHub номер последней версии, а скачивает и ставит её лишь после нажатия. Скачанный файл она сверяет с контрольной суммой со страницы загрузки. На Mac новую версию нужно самому перетащить в «Программы». Можно и вручную установить новую версию поверх старой. Рекорды и настройки сохранятся: они лежат в папке пользователя, `%APPDATA%\zmeika` в Windows, `~/Library/Application Support/zmeika` на Mac и `~/.local/share/zmeika` в Linux. При удалении игры они тоже остаются.
 
 ### Возможности
 
@@ -306,14 +306,14 @@ docs/                 скриншоты для README
 packaging/            сборка для Windows, Mac и Linux
 ```
 
-Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.2.0`: игра соберётся, проверится и появится на странице загрузки сама.
+Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.2.1`: игра соберётся, проверится и появится на странице загрузки сама.
 
 ```bash
-git tag v1.2.0
+git tag v1.2.1
 ```
 
 ```bash
-git push origin v1.2.0
+git push origin v1.2.1
 ```
 
 Как дополнить игру:

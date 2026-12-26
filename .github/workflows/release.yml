@@ -26,6 +26,7 @@ jobs:
     needs: version
     # Старая система: собранное на ней запустится и на более новых
     runs-on: ubuntu-22.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -66,6 +67,7 @@ jobs:
   windows:
     needs: version
     runs-on: windows-2025
+    timeout-minutes: 20
     defaults:
       run:
         shell: pwsh
@@ -99,7 +101,10 @@ jobs:
           Stop-Process $game
           Start-Sleep 2
           # Так игра обновляет себя сама: см. game/updates.py и windows.iss
-          $p = Start-Process $setup '/SILENT /NORESTART /relaunch=1' -Wait -PassThru
+          # Не -Wait: он ждал бы и саму игру, которую откроет установщик
+          $p = Start-Process $setup '/SILENT /NORESTART /relaunch=1' -PassThru
+          $null = $p.Handle  # иначе код возврата потеряется
+          if (-not $p.WaitForExit(120000)) { throw 'установщик обновления завис' }
           if ($p.ExitCode) { throw "обновление: $($p.ExitCode)" }
           Start-Sleep 5
           if (-not (Get-Process zmeika -ErrorAction SilentlyContinue)) { throw 'после обновления игра не открылась' }
@@ -122,6 +127,7 @@ jobs:
     needs: version
     # Файл общий для Apple и Intel, а компьютеров с Intel у GitHub больше свободных
     runs-on: macos-15-intel
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -145,6 +151,7 @@ jobs:
     # Выпуск её не ждёт: свободного Mac с процессором Apple может долго не быть
     needs: mac
     runs-on: macos-26
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
