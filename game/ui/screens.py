@@ -308,7 +308,7 @@ class Screens:
         corner = self.to_pixels(x, y)
         unit = self.art.unit
         area = pygame.Rect(4 * CELL * unit, 20 * CELL * unit, width * unit, height * unit)
-        self.window.blit(self.field_image(), corner, area)
+        self.window.blit(self.field_image(sample=True), corner, area)
         return corner
 
     def draw_look(self):

@@ -12,6 +12,7 @@ import json
 import queue
 import secrets
 import socket
+import struct
 import sys
 import threading
 import time
@@ -70,6 +71,47 @@ def parse_key(text):
     return address, FIRST_PORT + (number & 15), secret
 
 
+# Сети виртуальных машин, контейнеров и VPN: домашний соперник до них не дотянется
+VIRTUAL = (
+    'lo', 'docker', 'br-', 'veth', 'virbr', 'vmnet', 'vboxnet', 'tun', 'tap', 'wg', 'utun',
+    'tailscale', 'ppp', 'bridge', 'zt', 'lxc', 'lxd', 'awdl', 'llw',
+)
+
+
+def interface_addresses():
+    """[(сетевая карта, её адрес)] в Linux и на Mac; в Windows — без названий карт."""
+    if sys.platform == 'win32':
+        try:
+            addresses = socket.gethostbyname_ex(socket.gethostname())[2]
+        except OSError:
+            return []
+        # Маршрут по умолчанию надёжнее: его адрес оставляем первым
+        return [('', a) for a in sorted(addresses, key=lambda a: a != default_address())]
+    import fcntl
+
+    request = 0xc0206921 if sys.platform == 'darwin' else 0x8915  # SIOCGIFADDR
+    result = []
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        for _, name in socket.if_nameindex():
+            try:
+                answer = fcntl.ioctl(probe, request, struct.pack('256s', name.encode()[:15]))
+            except OSError:
+                continue  # у карты нет адреса
+            address = socket.inet_ntoa(answer[20:24])
+            if not address.startswith(('127.', '0.', '169.254.')):
+                result.append((name, address))
+    return result
+
+
+def default_address():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(('8.8.8.8', 9))
+            return probe.getsockname()[0]
+        except OSError:
+            return None
+
+
 def local_addresses():
     """Адреса этого компьютера в разных сетях; первый — в основной.
 
@@ -78,6 +120,10 @@ def local_addresses():
     с компьютером из другой домашней сети.
     """
     found = []
+    # Первым — адрес домашней сети: если включён VPN, маршрут по умолчанию ведёт в него
+    for name, address in interface_addresses():
+        if not name.startswith(VIRTUAL):
+            found.append(address)
     for target in ('8.8.8.8', '100.100.100.100', '192.168.0.1', '10.0.0.1', '172.16.0.1'):
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
             try:

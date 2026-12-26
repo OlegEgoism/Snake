@@ -21,8 +21,10 @@ class Records:
         self.current = 1
         self.second = None  # с кем играет текущий игрок
         self.journey = {}  # игрок: {уровень: [звёзды, лучшее время]}
+        self.path_read = False  # удалось ли прочитать файл
         self.read_only = False  # файл прочитать не вышло: перезаписывать его нельзя
         self.load()
+        self.stamp = self.file_stamp()
         if not self.players:
             self.players = [{'id': 1, 'name': first_name}]
             self.current = 1
@@ -81,11 +83,43 @@ class Records:
             return
         self.players, self.games, self.duels = players, games, duels
         self.journey = journey
+        self.path_read = True
+
+    def file_stamp(self):
+        """По нему видно, что файл записала другая открытая копия игры."""
+        try:
+            stat = os.stat(self.path)
+        except OSError:
+            return None
+        return stat.st_mtime_ns, stat.st_size, stat.st_ino
+
+    def merge(self):
+        """Добавляет то, что успела записать другая копия игры."""
+        other = Records(self.path, '?')
+        if other.read_only or not other.path_read:
+            return
+        known = {p['id'] for p in self.players}
+        self.players += [p for p in other.players if p['id'] not in known]
+        ours = {(g['player'], g['time'], g['score']): g for g in self.games}
+        for game in other.games:
+            same = ours.get((game['player'], game['time'], game['score']))
+            if same is None:
+                self.games.append(game)
+            elif not same['note']:
+                same['note'] = game['note']
+        self.duels += [duel for duel in other.duels if duel not in self.duels]
+        for player, levels in other.journey.items():
+            mine = self.journey.setdefault(player, {})
+            for number, (stars, seconds) in levels.items():
+                old = mine.get(number, [stars, seconds])
+                mine[number] = [max(old[0], stars), min(old[1], seconds)]
 
     def save(self):
         """Пишет во временный файл и подменяет им старый: сбой не испортит рекорды."""
         if self.read_only:
             return
+        if self.file_stamp() not in (None, self.stamp):
+            self.merge()
         data = {
             'current': self.current, 'second': self.second, 'players': self.players,
             'games': self.games, 'duels': self.duels, 'journey': self.journey,
@@ -95,6 +129,7 @@ class Records:
             with open(draft, 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, indent=1)
             os.replace(draft, self.path)
+            self.stamp = self.file_stamp()
         except OSError:
             pass
 

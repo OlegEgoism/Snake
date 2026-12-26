@@ -102,6 +102,7 @@ def load_settings():
         'keys': dict(DEFAULT_KEYS),
         'keys2': free_keys(DEFAULT_KEYS),
         **{kind: 0.3 for kind in VOLUMES},
+        'unmuted': None,  # громкость, которую вернёт M, если звук выключен
         'bonuses': list(BONUSES),
         'server': DEFAULT_SERVER,
         'language': system_language(),
@@ -134,6 +135,12 @@ def load_settings():
         except (TypeError, ValueError):
             continue
         settings[kind] = min(1.0, max(0.0, value))
+    unmuted = data.get('unmuted')
+    if isinstance(unmuted, dict) and all(
+        isinstance(unmuted.get(kind), (int, float)) and 0 <= unmuted[kind] <= 1
+        for kind in VOLUMES
+    ):
+        settings['unmuted'] = {kind: unmuted[kind] for kind in VOLUMES}
     # Сохраняются выключенные: новый бонус в обновлении будет включён.
     off = data.get('bonuses_off')
     if isinstance(off, list):

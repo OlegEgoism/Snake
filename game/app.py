@@ -37,6 +37,9 @@ from game.ui.screens import Screens
 from game.ui.widgets import Button, TextButton
 
 
+SLEPT = 2000  # миллисекунд между кадрами: дольше игра сама не думает
+
+
 class Rider:
     """Игрок за змейкой: клавиши, ускорение и всё, что нужно только для показа."""
 
@@ -101,7 +104,8 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         unit = max(3, int(desktop_height * 0.82) // HEIGHT)
         self.window_size = (WIDTH * unit, HEIGHT * unit)
         self.fullscreen = False
-        self.window = pygame.display.set_mode(self.window_size, pygame.RESIZABLE)
+        # Размер посчитан для главного монитора, на нём окно и открываем
+        self.window = pygame.display.set_mode(self.window_size, pygame.RESIZABLE, display=0)
         self.arts = {}
         self.layout()
         pygame.display.set_icon(self.make_icon())
@@ -133,7 +137,9 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.copied_time = 0.0
         self.bonuses = settings['bonuses']  # какие бонусы включены
         self.volumes = {kind: settings[kind] for kind in VOLUMES}
-        self.volumes_before_mute = {kind: value or 0.3 for kind, value in self.volumes.items()}
+        self.volumes_before_mute = settings['unmuted'] or {
+            kind: value or 0.3 for kind, value in self.volumes.items()
+        }
         self.apply_volume()
         self.apply_language(settings['language'])
         self.records = Records(paths.RECORDS_FILE, f"{self.texts['player']} 1")
@@ -195,7 +201,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.art = self.art_for(self.look['style'])
         self.colors = self.art.c
         self.backgrounds = {}
-        self.field = None
+        self.field = self.sample_field = None
         self.thumbnails = {}
         self.dim.fill(self.colors.SHADE)
 
@@ -516,6 +522,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
             'keys': self.keys,
             'keys2': self.keys2,
             **self.volumes,
+            'unmuted': self.volumes_before_mute if self.loudness == 0 else None,
             'bonuses_off': [kind for kind in BONUSES if kind not in self.bonuses],
             # Встроенный адрес не запоминаем: в новой версии он может смениться
             'server': '' if self.server == DEFAULT_SERVER else self.server,
@@ -786,7 +793,10 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
     def run(self):
         self.updates.check()
         while self.running:
-            dt = min(0.1, self.clock.tick(FPS) / 1000)
+            passed = self.clock.tick(FPS)
+            dt = min(0.1, passed / 1000)
+            if passed > SLEPT and self.state == 'playing' and not self.session:
+                self.toggle_pause()  # компьютер спал: даём время вспомнить, где змейка
             for event in pygame.event.get():
                 self.handle_event(event)
             self.update(dt)

@@ -27,6 +27,9 @@ REACTION_KEYS = {
 }
 CONFIRM_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE)
 PASTE_MODS = pygame.KMOD_CTRL | pygame.KMOD_META
+SYSTEM_MODS = pygame.KMOD_META | pygame.KMOD_LALT
+# Если такой клавишей рулят, сочетания с ней не отбрасываем
+SYSTEM_KEYS = pygame.K_LMETA, pygame.K_RMETA, pygame.K_LALT
 VOLUME_UP_KEYS = (pygame.K_PLUS, pygame.K_EQUALS, pygame.K_KP_PLUS)
 VOLUME_DOWN_KEYS = (pygame.K_MINUS, pygame.K_KP_MINUS)
 
@@ -77,8 +80,8 @@ class Controls:
             return  # в буфере обмена не текст
         if self.typing['title'] == 'net_key':
             # Ключ могли скопировать вместе с соседними словами
-            found = re.search(
-                r'\w{4}-\w{4}(-\w{4})?|\b\w{12}\b|\b\w{8}\b', text, re.ASCII
+            found = re.search(r'\w{4}-\w{4}(-\w{4})?', text, re.ASCII) or re.search(
+                r'\b\w{12}\b|\b\w{8}\b', text, re.ASCII
             )
             if found:
                 text = found[0]
@@ -249,6 +252,11 @@ class Controls:
                 self.paste()
             elif self.typing and self.typing['title'] == 'net_key' and key != event.key:
                 self.type_text(chr(key))  # ключ можно набирать и в русской раскладке
+            elif (
+                not self.pending_action and event.dict.get('mod', 0) & SYSTEM_MODS
+                and not any(code in SYSTEM_KEYS for keys in self.key_sets for code in keys.values())
+            ):
+                pass  # Cmd+M, Alt+Enter и подобное — для системы, а не для игры
             elif not self.pending_action and (
                 self.drop(key) or self.react(event.scancode, key)
             ):

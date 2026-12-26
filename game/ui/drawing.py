@@ -151,7 +151,13 @@ class Drawing:
             self.backgrounds[name] = surface
         return self.backgrounds[name]
 
-    def field_image(self):
+    def field_image(self, sample=False):
+        """sample — выбранная в настройках картинка, даже если на паузе стоит уровень."""
+        if sample and self.level:
+            if self.sample_field is None:
+                image = picture_image(self.look['picture'])
+                self.sample_field = self.art.field(COLS, ROWS, image)
+            return self.sample_field
         if self.field is None:
             picture = self.level.picture if self.level else self.look['picture']
             image = picture_image(picture)
