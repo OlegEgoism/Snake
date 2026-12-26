@@ -27,7 +27,7 @@ From version 1.2.0 the game tells you about updates itself: when a new version i
   - style: Embroidery, Paper, Neon, Pixels;
   - background: No picture, Stadium, Meadow, Ocean, Desert, Space;
   - snake: Coral, Python, Cobra, Candy, Skeleton, Rainbow.
-- **Journey**: 40 levels in eight worlds, with walls, gates that open and close, and obstacles that move. Collect the required apples; you get up to three stars, depending on your time. Each level opens after the previous one, every player has their own stars, and levels do not count towards the Top 10.
+- **Journey**: 60 levels in twelve worlds, with walls, gates that open and close, moving obstacles, mud and darkness. Collect the required apples; you get up to three stars, depending on your time. Each level opens after the previous one, every player has their own stars, and levels do not count towards the Top 10.
 - **Bonuses**: a banana, a mine, a lemon and a golden apple, plus poops and tail theft in matches. Each can be turned off.
 - **Illustrated guide**: “How to play” in the main menu, six pages.
 - **Speed** (Settings → Speed): five levels, from 1 to 5. Apples speed the snake up gradually, by no more than 1.6 times. Online, the choice of the player who created the game applies.
@@ -192,7 +192,7 @@ The game version is shown at the bottom of the main menu.
   - стиль: вышивка, бумага, неон, пиксели;
   - фон поля: без картинки, стадион, луг, море, пустыня, космос;
   - змейка: коралловая, питон, кобра, карамель, скелет, радуга.
-- **Путешествие**: 40 уровней в восьми мирах, со стенами, шлюзами, которые открываются и закрываются, и движущимися препятствиями. Соберите нужное число яблок; за скорость дают до трёх звёзд. Уровень открывается после предыдущего, звёзды у каждого игрока свои, в Топ-10 уровни не входят.
+- **Путешествие**: 60 уровней в двенадцати мирах, со стенами, шлюзами, которые открываются и закрываются, движущимися препятствиями, грязью и темнотой. Соберите нужное число яблок; за скорость дают до трёх звёзд. Уровень открывается после предыдущего, звёзды у каждого игрока свои, в Топ-10 уровни не входят.
 - **Бонусы**: банан, мина, лимон и золотое яблоко, а в матчах ещё какашки и кража хвоста. Каждый можно выключить.
 - **Инструкция с картинками**: «Как играть» в главном меню, шесть страниц.
 - **Скорость** (Настройки → Скорость): пять уровней, от 1 до 5. От яблок змейка разгоняется плавно, не больше чем в 1,6 раза. По сети действует выбор того, кто создал игру.

@@ -15,6 +15,7 @@ from game.graphics.solid import solid
 
 CELL = 4  # клетка поля — 4×4 стежка
 TRACE = 2.2  # длина шлейфа за хвостом, в клетках
+DARK = 10, 10, 18  # темнота на уровнях
 
 def shade(color, amount):
     """Осветляет цвет при amount > 0 и затемняет при amount < 0."""
@@ -854,7 +855,7 @@ class Art:
 
     @cached
     def mover(self, picture, turn):
-        """Препятствие, которое катается: мяч, снежок, ёж или огненный шар."""
+        """Препятствие, которое катается: мяч, снежок, ёж, огненный шар, машина, колесо."""
         def paint(s, u):
             center, spin = 2.3 * u, turn * math.tau / 8
 
@@ -862,7 +863,25 @@ class Art:
                 angle += spin
                 return center + radius * u * math.cos(angle), center + radius * u * math.sin(angle)
 
-            if picture == 'forest':
+            if picture == 'city':
+                body = pygame.Rect(0.3 * u, 0.9 * u, 4 * u, 2.8 * u)
+                pygame.draw.rect(s, (92, 66, 14), body, border_radius=round(0.7 * u))
+                body = body.inflate(-0.5 * u, -0.5 * u)
+                pygame.draw.rect(s, (250, 200, 62), body, border_radius=round(0.6 * u))
+                pygame.draw.rect(
+                    s, (60, 84, 116), (1.3 * u, 1.35 * u, 2 * u, 1.9 * u),
+                    border_radius=round(0.4 * u),
+                )
+                for x in (0.75, 3.85):
+                    for y in (1.5, 3.1):
+                        pygame.draw.circle(s, (255, 246, 206), (x * u, y * u), 0.28 * u)
+            elif picture in ('castle', 'swamp'):
+                pygame.draw.circle(s, (54, 40, 34), (center, center), 2.1 * u)
+                pygame.draw.circle(s, (170, 128, 84), (center, center), 1.8 * u)
+                for i in range(4):
+                    strand(s, (92, 64, 44), spot(1.8, i * math.tau / 4), (center, center), 0.45 * u)
+                pygame.draw.circle(s, (54, 40, 34), (center, center), 0.55 * u)
+            elif picture == 'forest':
                 for i in range(12):
                     strand(s, (196, 160, 122), (center, center), spot(2.1, i * math.tau / 12), 0.5 * u)
                 pygame.draw.circle(s, (134, 100, 78), (center, center), 1.45 * u)
@@ -886,6 +905,28 @@ class Art:
                     pygame.draw.circle(s, (34, 36, 48), spot(1.45, i * math.tau / 5), 0.36 * u)
 
         return self.render(4.6, 4.6, (60, 50, 56), paint)
+
+    @cached
+    def mud(self):
+        """Клетка грязи: по ней змейка ползёт медленнее."""
+        def paint(s, u):
+            s.fill((74, 54, 42, 235))
+            for x, y, radius in ((1.1, 1.2, 0.7), (2.9, 2.5, 0.9), (0.9, 3.1, 0.5)):
+                pygame.draw.circle(s, (104, 78, 58), (x * u, y * u), radius * u)
+                pygame.draw.circle(s, (60, 44, 36), (x * u, y * u), radius * 0.6 * u)
+
+        return self.render(CELL, CELL, (74, 54, 42), paint)
+
+    @cached
+    def glow(self, radius):
+        """Круг света в темноте: прозрачный в середине, тёмный по краям."""
+        size = 2 * radius * CELL
+        small = pygame.Surface((96, 96), pygame.SRCALPHA)
+        for x in range(96):
+            for y in range(96):
+                far = math.hypot(x - 47.5, y - 47.5) / 47.5
+                small.set_at((x, y), (*DARK, round(255 * ease(max(0.0, min(1.0, far * 1.9 - 0.9))))))
+        return pygame.transform.smoothscale(small, (self.px(size), self.px(size)))
 
     @cached
     def gate(self, shut):

@@ -144,6 +144,8 @@ class Drawing:
                 frame = frame_pattern(COLS * CELL, ROWS * CELL, art.c)
                 put(art.embroider(frame), 2, FIELD_Y - 4)
                 put(self.field_image(), FIELD_X, FIELD_Y)
+                for x, y in self.level.mud if self.level else ():
+                    put(self.art.mud(), FIELD_X + x * CELL, FIELD_Y + y * CELL)
                 for x, y in self.level.walls if self.level else ():
                     put(self.art.wall(), FIELD_X + x * CELL, FIELD_Y + y * CELL)
             self.backgrounds[name] = surface

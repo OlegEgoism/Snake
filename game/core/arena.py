@@ -26,6 +26,7 @@ POINTS = {'apple': 1, 'banana': 3, 'gold': 5, 'tail': 1}  # на сколько 
 MINE_CUT = 3  # на сколько клеток укорачивает мина
 LEMON_TIME = 5.0  # сколько секунд змейка ползёт медленнее
 LEMON_SLOWDOWN = 1.7
+MUD_SLOWDOWN = 1.8  # во сколько раз медленнее по грязи на уровнях
 BONUS_PAUSE = (4.0, 8.0)  # секунд между появлением бонусов
 MAX_BONUSES = 2
 # Золотое яблоко убегает от змеек
@@ -358,6 +359,7 @@ class Arena:
     def __init__(
         self, starts, apples=1, rules=None, first_rows=ROWS, rng=random, bonuses=(),
         pace=NORMAL_PACE, walls=(), gates=(), movers=(),
+        mud=(),
     ):
         self.rng = rng
         self.rules = rules
@@ -371,6 +373,7 @@ class Arena:
         self.gold_run = None  # путь по сети: [число для gold_route, x, y, когда появилось]
         self.walls = frozenset(walls)
         self.gates = tuple(gates)
+        self.mud = frozenset(mud)
         self.movers = tuple(movers)
         self.tracks = {cell for mover in self.movers for cell in mover.cells}
         self.closed = self.walls | {cell for gate in self.gates for cell in gate.cells}
@@ -650,9 +653,9 @@ class Arena:
         rules = self.rules
         return bool(rules) and rules.mode == 'apples' and worm.score >= rules.goal
 
-    @staticmethod
-    def advance(worm, dt):
-        worm.progress += dt * FPS / worm.step_frames
+    def advance(self, worm, dt):
+        frames = worm.step_frames * (MUD_SLOWDOWN if worm.head in self.mud else 1)
+        worm.progress += dt * FPS / frames
         worm.slow = max(0.0, worm.slow - dt)
 
     def take(self, worm):

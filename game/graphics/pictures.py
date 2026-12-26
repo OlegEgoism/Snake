@@ -258,6 +258,86 @@ def volcano(canvas):
         canvas.circle((178, 116, 78), rng.uniform(2, 78), rng.uniform(2, 118), 0.35)
 
 
+def cave(canvas):
+    rng = Random(51)
+    canvas.gradient((66, 62, 84), (54, 52, 74), (44, 42, 62))
+    for _ in range(70):
+        x, y, r = rng.uniform(0, 80), rng.uniform(0, 120), rng.uniform(3, 7)
+        color = rng.choice(((74, 70, 94), (58, 56, 80), (50, 48, 70)))
+        canvas.polygon(color, *(
+            (x + r * rng.uniform(0.7, 1.1) * math.cos(i * math.tau / 7),
+             y + r * rng.uniform(0.7, 1.1) * math.sin(i * math.tau / 7)) for i in range(7)
+        ))
+    for x, y, color in (
+        (12, 26, (96, 170, 186)), (66, 50, (150, 122, 196)), (20, 84, (150, 122, 196)),
+        (60, 104, (96, 170, 186)), (42, 14, (110, 176, 150)),
+    ):
+        for lean, height in ((-2.6, 5), (0, 8), (2.6, 4.4)):
+            canvas.polygon(
+                color, (x + lean - 1.3, y), (x + lean + 1.3, y), (x + lean * 1.5, y - height)
+            )
+            canvas.line(mix(color, (255, 255, 255), 0.4), 0.4, (x + lean, y),
+                        (x + lean * 1.5, y - height))
+
+
+def swamp(canvas):
+    rng = Random(61)
+    canvas.gradient((66, 84, 62), (56, 74, 58), (50, 66, 56))
+    for _ in range(16):
+        x, y = rng.uniform(6, 74), rng.uniform(6, 114)
+        canvas.ellipse((52, 82, 82), x, y, rng.uniform(12, 22), rng.uniform(6, 10))
+        canvas.ellipse((62, 96, 94), x - 1, y - 0.6, 9, 3)
+    for _ in range(14):
+        x, y = rng.uniform(6, 74), rng.uniform(6, 114)
+        canvas.ellipse((92, 134, 82), x, y, 5, 3.2)
+        canvas.polygon((52, 82, 82), (x, y), (x + 3, y - 1.6), (x + 3, y + 0.6))
+    for _ in range(26):
+        x, y = rng.uniform(3, 77), rng.uniform(12, 118)
+        canvas.line((104, 122, 74), 0.6, (x, y), (x + rng.uniform(-1, 1), y - 7))
+        canvas.line((116, 88, 60), 1.3, (x, y - 5), (x, y - 7.5))
+
+
+def city(canvas):
+    canvas.gradient((62, 68, 84), (58, 64, 80))
+    for x in (-4, 24, 52, 80):
+        canvas.line((50, 54, 68), 8, (x, -4), (x, 124))
+    for y in (26, 38, 50, 62, 74, 94):
+        canvas.line((50, 54, 68), 5, (-4, y), (84, y))
+        for x in range(0, 84, 8):
+            canvas.line((150, 144, 112), 0.5, (x, y), (x + 4, y))
+    rng = Random(71)
+    for x in (4, 32, 60):
+        for y in (4, 80, 102):
+            color = rng.choice(((88, 92, 112), (98, 88, 104), (82, 98, 106)))
+            canvas.polygon(color, (x, y), (x + 14, y), (x + 14, y + 12), (x, y + 12))
+            for i in range(3):
+                for j in range(3):
+                    light = rng.random() < 0.6
+                    canvas.circle(
+                        (222, 202, 134) if light else (66, 70, 88), x + 3 + i * 4, y + 2.6 + j * 3.4, 0.8
+                    )
+
+
+def castle(canvas):
+    rng = Random(81)
+    canvas.gradient((82, 74, 92), (72, 66, 84), (62, 56, 74))
+    for row in range(16):
+        for col in range(-1, 9):
+            x, y = col * 10 + (5 if row % 2 else 0), row * 8
+            color = mix((84, 76, 96), (66, 60, 80), rng.random())
+            canvas.polygon(
+                color, (x + 0.4, y + 0.4), (x + 9.6, y + 0.4), (x + 9.6, y + 7.6), (x + 0.4, y + 7.6)
+            )
+    for x, y in ((14, 24), (66, 24), (14, 84), (66, 84)):
+        canvas.polygon((92, 60, 118), (x - 4, y - 8), (x + 4, y - 8), (x + 4, y + 8),
+                       (x, y + 5), (x - 4, y + 8))
+        canvas.circle((206, 176, 104), x, y - 1, 2)
+    for x in (40, 4, 76):
+        canvas.line((98, 72, 60), 1.4, (x, 58), (x, 64))
+        canvas.circle((186, 128, 66), x, 56, 2.4)
+        canvas.circle((240, 206, 124), x, 56, 1.3)
+
+
 def shade_dark(color):
     return mix(color, (0, 0, 0), 0.4)
 
@@ -273,8 +353,13 @@ PAINTERS = {
     'snow': snow,
     'forest': forest,
     'volcano': volcano,
+    'cave': cave,
+    'swamp': swamp,
+    'city': city,
+    'castle': castle,
 }
-JOURNEY_ONLY = 'snow', 'forest', 'volcano'  # их видно только на уровнях путешествия
+# Их видно только на уровнях путешествия
+JOURNEY_ONLY = 'snow', 'forest', 'volcano', 'cave', 'swamp', 'city', 'castle'
 ready = {}
 
 

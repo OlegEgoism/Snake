@@ -5,7 +5,7 @@ import pygame
 
 from game.about import AUTHOR, VERSION
 from game.constants import CENTER, CRASH_PAUSE, DUEL_COUNTDOWN_STEP, FIELD_X, FIELD_Y, WIDTH
-from game.core.arena import ITEM_LIFE
+from game.core.arena import COLS, ITEM_LIFE, ROWS
 from game.core.journey import LEVELS, STARS, WORLDS, WORLDS_ON_PAGE
 from game.core.records import show_time
 from game.graphics.art import CELL, ease
@@ -13,6 +13,8 @@ from game.network.session import REACTION_TIME, REACTIONS, WAIT_LIMIT
 from game.settings import ARROW_KEYS
 from game.updates import PAGE
 
+
+LIGHT = 5  # радиус света на тёмных уровнях, в клетках
 
 
 def show_seconds(seconds):
@@ -28,6 +30,8 @@ class Screens:
         self.window.blit(self.background('game'), (0, 0))
         for gate in self.arena.gates:
             self.draw_gate(gate)
+        if self.level and self.level.dark:
+            self.draw_darkness()
         for cell, age in self.arena.apples.items():
             x, y = self.cell_center(cell)
             grow = ease(age / 0.2)
@@ -51,7 +55,8 @@ class Screens:
                 # Лимон над головой: видно, чья змейка сейчас медленнее
                 x, y = self.cell_center(worm.head)
                 self.place(self.art.bonus('lemon', 60), x, y - 4.4)
-        for mover in self.arena.movers:  # поверх змейки, чтобы не подкрались незаметно
+        # Поверх змейки и темноты, чтобы не подкрались незаметно
+        for mover in self.arena.movers:
             self.draw_mover(mover)
         for x, y, _, _, _, color in self.particles:
             self.place(self.art.stitch(color), x, y)
@@ -62,6 +67,36 @@ class Screens:
             self.text(text, 6, (16, 18, 34), x + 0.35, y + 0.35)
             self.text(text, 6, (255, 246, 196), x, y)
         self.draw_hud()
+
+    def draw_darkness(self):
+        """Видно только вокруг головы. Темнеет постепенно: есть время запомнить стены."""
+        strength = round(228 * min(1.0, max(0.0, self.arena.clock - 1.5) / 3))
+        if self.state == 'game_over' or strength == 0:
+            return
+        worm, unit = self.me.worm, self.art.unit
+        (x0, y0), (x, y) = worm.trail[-2:]
+        part = min(1.0, worm.progress)
+        center = self.to_pixels(*self.cell_center((x0 + (x - x0) * part, y0 + (y - y0) * part)))
+        field = pygame.Rect(
+            self.to_pixels(FIELD_X, FIELD_Y), (COLS * CELL * unit, ROWS * CELL * unit)
+        )
+        glow = self.art.glow(LIGHT)
+        glow.set_alpha(strength)
+        light = glow.get_rect(center=center)
+        clip = self.window.get_clip()
+        self.window.set_clip(field.clip(clip))
+        self.window.blit(glow, light)
+        shade = self.shade
+        shade.set_alpha(strength)
+        for area in (
+            (field.x, field.y, field.w, light.top - field.y),
+            (field.x, light.bottom, field.w, field.bottom - light.bottom),
+            (field.x, light.y, light.left - field.x, light.h),
+            (light.right, light.y, field.right - light.right, light.h),
+        ):
+            if area[2] > 0 and area[3] > 0:
+                self.window.blit(shade, area[:2], (0, 0, *area[2:]))
+        self.window.set_clip(clip)
 
     def draw_mover(self, mover):
         x, y = self.cell_center(mover.place(self.arena.clock))
@@ -407,7 +442,8 @@ class Screens:
     def draw_level_task(self):
         """Что нужно сделать на уровне. Карточка стоит вверху: змейка всегда внизу."""
         level, ink = self.level, self.colors.BUTTONS['key'][3]
-        self.patch(pygame.Rect(14, 24, 64, 34), 'key')
+        hints = sum(map(bool, (level.dark, level.mud, level.long)))
+        self.patch(pygame.Rect(14, 24, 64, 34 + 5 * hints), 'key')
         self.text(self.texts['level'].format(level.number), 5.6, ink, CENTER, 29.5, max_width=58)
         self.text(self.texts['level_goal'].format(level.goal), 4.4, ink, CENTER, 36, max_width=58)
         for i, seconds in enumerate(level.times):
@@ -418,8 +454,13 @@ class Screens:
                 self.texts['level_time'].format(seconds), 3.8, self.colors.ON_CARD_SOFT,
                 44, y, 'midleft', 30,
             )
+        y = 54
+        for hint, shown in (('dark', level.dark), ('mud', level.mud), ('long', level.long)):
+            if shown:
+                self.text(self.texts[f'level_{hint}'], 3.6, ink, CENTER, y, max_width=58)
+                y += 4.6
         self.text(
-            self.texts['choose_direction'], 3.8, self.colors.CARD_ACCENT, CENTER, 54, max_width=58
+            self.texts['choose_direction'], 3.8, self.colors.CARD_ACCENT, CENTER, y, max_width=58
         )
 
     def draw_absent(self):

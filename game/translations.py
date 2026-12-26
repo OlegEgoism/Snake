@@ -160,6 +160,13 @@ TEXTS = {
         'picture_snow': 'Зима',
         'picture_forest': 'Лес',
         'picture_volcano': 'Вулкан',
+        'level_dark': 'Темно: запомните стены, яблоки светятся',
+        'level_mud': 'В грязи змейка ползёт медленнее',
+        'level_long': 'Змейка сразу вырастет',
+        'picture_cave': 'Пещера',
+        'picture_swamp': 'Болото',
+        'picture_city': 'Город',
+        'picture_castle': 'Замок',
         'help': 'Как играть',
         'sign_help': ('КАК ИГРАТЬ',),
         'tail': 'Кража хвоста',
@@ -190,7 +197,7 @@ TEXTS = {
                 'Клавиши 1–4 показывают сопернику реакцию.',
             )),
             ('Что ещё есть', (
-                '«Путешествие» — 40 уровней со стенами и шлюзами, до трёх звёзд за '
+                '«Путешествие» — 60 уровней со стенами и шлюзами, до трёх звёзд за '
                 'каждый.',
                 'Создайте игроков: у каждого свои рекорды. Лучшие игры лежат в «Рекордах», их '
                 'можно подписать.',
@@ -381,6 +388,13 @@ TEXTS = {
         'picture_snow': 'Winter',
         'picture_forest': 'Forest',
         'picture_volcano': 'Volcano',
+        'level_dark': 'Dark: remember the walls, apples glow',
+        'level_mud': 'Mud slows the snake down',
+        'level_long': 'The snake grows long at once',
+        'picture_cave': 'Cave',
+        'picture_swamp': 'Swamp',
+        'picture_city': 'City',
+        'picture_castle': 'Castle',
         'help': 'How to play',
         'sign_help': ('HOW TO PLAY',),
         'tail': 'Tail theft',
@@ -411,7 +425,7 @@ TEXTS = {
                 'Keys 1–4 show a reaction to your opponent.',
             )),
             ('What else', (
-                '“Journey” has 40 levels with walls and gates, up to three stars '
+                '“Journey” has 60 levels with walls and gates, up to three stars '
                 'each.',
                 'Create players: each has their own records. The best games are in the Top '
                 '10, and you can add notes.',
@@ -602,6 +616,13 @@ TEXTS = {
         'picture_snow': 'Invierno',
         'picture_forest': 'Bosque',
         'picture_volcano': 'Volcán',
+        'level_dark': 'Oscuro: recuerda los muros, las manzanas brillan',
+        'level_mud': 'El barro frena a la serpiente',
+        'level_long': 'La serpiente crece enseguida',
+        'picture_cave': 'Cueva',
+        'picture_swamp': 'Pantano',
+        'picture_city': 'Ciudad',
+        'picture_castle': 'Castillo',
         'help': 'Cómo jugar',
         'sign_help': ('CÓMO JUGAR',),
         'tail': 'Robo de cola',
@@ -632,7 +653,7 @@ TEXTS = {
                 'Las teclas 1–4 muestran una reacción al rival.',
             )),
             ('Qué más hay', (
-                '«Viaje»: 40 niveles con muros y compuertas, hasta tres estrellas cada '
+                '«Viaje»: 60 niveles con muros y compuertas, hasta tres estrellas cada '
                 'uno.',
                 'Crea jugadores: cada uno tiene sus récords. Las mejores partidas están en '
                 '«Récords» y admiten notas.',
@@ -826,6 +847,13 @@ TEXTS = {
         'picture_snow': 'Winter',
         'picture_forest': 'Wald',
         'picture_volcano': 'Vulkan',
+        'level_dark': 'Dunkel: merk dir die Mauern, Äpfel leuchten',
+        'level_mud': 'Im Schlamm kriecht die Schlange langsamer',
+        'level_long': 'Die Schlange wird sofort lang',
+        'picture_cave': 'Höhle',
+        'picture_swamp': 'Sumpf',
+        'picture_city': 'Stadt',
+        'picture_castle': 'Schloss',
         'help': 'Anleitung',
         'sign_help': ('ANLEITUNG',),
         'tail': 'Schwanzklau',
@@ -856,7 +884,7 @@ TEXTS = {
                 'Die Tasten 1–4 zeigen dem Gegner eine Reaktion.',
             )),
             ('Was es noch gibt', (
-                '„Reise“: 40 Levels mit Mauern und Schleusen, je bis zu drei '
+                '„Reise“: 60 Levels mit Mauern und Schleusen, je bis zu drei '
                 'Sterne.',
                 'Lege Spieler an: Jeder hat eigene Rekorde. Die besten Spiele stehen unter '
                 '„Rekorde“, auch mit Notiz.',
@@ -1050,6 +1078,13 @@ TEXTS = {
         'picture_snow': 'Hiver',
         'picture_forest': 'Forêt',
         'picture_volcano': 'Volcan',
+        'level_dark': 'Il fait noir : retenez les murs, les pommes brillent',
+        'level_mud': 'La boue ralentit le serpent',
+        'level_long': 'Le serpent grandit tout de suite',
+        'picture_cave': 'Grotte',
+        'picture_swamp': 'Marais',
+        'picture_city': 'Ville',
+        'picture_castle': 'Château',
         'help': 'Aide',
         'sign_help': ('AIDE',),
         'tail': 'Vol de queue',
@@ -1080,7 +1115,7 @@ TEXTS = {
                 'Les touches 1–4 montrent une réaction à l’adversaire.',
             )),
             ('Et aussi', (
-                '«\xa0Voyage\xa0» : 40 niveaux avec murs et écluses, jusqu’à trois '
+                '«\xa0Voyage\xa0» : 60 niveaux avec murs et écluses, jusqu’à trois '
                 'étoiles chacun.',
                 'Créez des joueurs : chacun a ses records. Les meilleures parties sont dans '
                 '«\xa0Records\xa0», avec vos notes.',
@@ -1271,6 +1306,13 @@ TEXTS = {
         'picture_snow': 'Inverno',
         'picture_forest': 'Floresta',
         'picture_volcano': 'Vulcão',
+        'level_dark': 'Escuro: decore os muros, as maçãs brilham',
+        'level_mud': 'A lama deixa a cobrinha lenta',
+        'level_long': 'A cobrinha cresce na hora',
+        'picture_cave': 'Caverna',
+        'picture_swamp': 'Pântano',
+        'picture_city': 'Cidade',
+        'picture_castle': 'Castelo',
         'help': 'Como jogar',
         'sign_help': ('COMO JOGAR',),
         'tail': 'Roubo de cauda',
@@ -1301,7 +1343,7 @@ TEXTS = {
                 'As teclas 1–4 mostram uma reação ao rival.',
             )),
             ('O que mais tem', (
-                '“Viagem” tem 40 níveis com muros e comportas, até três estrelas '
+                '“Viagem” tem 60 níveis com muros e comportas, até três estrelas '
                 'cada.',
                 'Crie jogadores: cada um tem seus recordes. Os melhores jogos ficam em '
                 '“Recordes” e aceitam notas.',

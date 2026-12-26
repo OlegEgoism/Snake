@@ -20,7 +20,7 @@ from game.core.arena import (
 )
 from game.core.journey import LEVELS, PAGE, WORLDS, WORLDS_ON_PAGE
 from game.core.records import NAME_LENGTH, NOTE_LENGTH, Records
-from game.graphics.art import SNAKES, Art
+from game.graphics.art import DARK, SNAKES, Art
 from game.graphics.solid import solid
 from game.graphics.styles import ARTS
 from game.network.play import OnlinePlay
@@ -179,6 +179,8 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.backdrop = None
         self.shift = 0  # сдвиг выезжающего окна по вертикали
         self.dim = solid((width, height))
+        self.shade = solid((WIDTH * unit, HEIGHT * unit))  # темнота на уровнях
+        self.shade.fill(DARK)
         # Запасной кадр для окна с прозрачностью, см. game/graphics/solid.py
         self.canvas = solid((width, height)) if self.window.get_masks()[3] else None
         self.apply_look()
