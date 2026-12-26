@@ -3,12 +3,20 @@ import os
 import sys
 
 root = os.path.dirname(SPECPATH)
-linux = sys.platform.startswith('linux')
+datas = [(os.path.join(root, 'assets'), 'assets')]
+hooks = []
+if sys.platform.startswith('linux'):
+    hooks = ['certificates_linux.py']
+elif sys.platform == 'win32':
+    # На чистой Windows корневого сертификата сервера может ещё не быть
+    import certifi
+    datas.append((certifi.where(), '.'))
+    hooks = ['certificates_windows.py']
 work = Analysis(
     [os.path.join(root, 'Snake.py')],
     pathex=[root],
-    datas=[(os.path.join(root, 'assets'), 'assets')],
-    runtime_hooks=[os.path.join(SPECPATH, 'certificates.py')] if linux else [],
+    datas=datas,
+    runtime_hooks=[os.path.join(SPECPATH, hook) for hook in hooks],
     excludes=['tkinter', 'numpy', 'unittest', 'pydoc'],
 )
 program = EXE(

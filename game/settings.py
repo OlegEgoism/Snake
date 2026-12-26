@@ -5,7 +5,7 @@ import os
 import pygame
 
 from game import paths
-from game.core.arena import BONUS_LIFE, NORMAL_PACE, PACES
+from game.core.arena import BONUSES, NORMAL_PACE, PACES
 from game.graphics.art import SNAKES
 from game.graphics.pictures import PAINTERS
 from game.graphics.styles import ARTS
@@ -41,10 +41,8 @@ DUEL_DEFAULTS = {
 # Адрес сервера для игры через интернет, например https://имя.eu.pythonanywhere.com.
 # С ним игра запускается сразу; другой адрес можно указать на экране «Игра по сети».
 DEFAULT_SERVER = 'https://olegegoism.pythonanywhere.com'
-# Оформление: что можно выбрать
-# Бонусы можно выключать по одному
-BONUSES = (*BONUS_LIFE, 'poop', 'tail')
 VOLUMES = ('music', 'sound')
+# Оформление: что можно выбрать
 LOOKS = {
     'style': tuple(ARTS),
     'picture': tuple(PAINTERS),
@@ -112,35 +110,44 @@ def load_settings():
     }
     if not os.path.exists(paths.SETTINGS_FILE):
         return settings
-    # В старых настройках языка нет: тогда игра была только на русском
-    settings['language'] = 'ru'
     try:
         with open(paths.SETTINGS_FILE, 'r', encoding='utf-8') as f:
             data = json.load(f)
-        read_keys(data.get('keys', {}), settings['keys'])
-        settings['keys2'] = read_keys(data.get('keys2', {}), free_keys(settings['keys']))
-        moves = [{keys[a] for a in ACTIONS} for keys in (settings['keys'], settings['keys2'])]
-        if moves[0] & moves[1]:
-            settings['keys2'] = free_keys(settings['keys'])
-        spare_drop_keys((settings['keys'], settings['keys2']))
-        for kind in VOLUMES:
+    except (OSError, ValueError, RecursionError):
+        return settings
+    if not isinstance(data, dict):
+        return settings
+    # Одно испорченное значение не должно сбрасывать остальные
+    try:
+        keys = read_keys(data.get('keys', {}), dict(DEFAULT_KEYS))
+        keys2 = read_keys(data.get('keys2', {}), free_keys(keys))
+        if {keys[a] for a in ACTIONS} & {keys2[a] for a in ACTIONS}:
+            keys2 = free_keys(keys)
+        spare_drop_keys((keys, keys2))
+        settings['keys'], settings['keys2'] = keys, keys2
+    except (TypeError, AttributeError):
+        pass
+    for kind in VOLUMES:
+        try:
             # Раньше громкость была одна на всё
             value = float(data.get(kind, data.get('volume', 0.3)))
-            settings[kind] = min(1.0, max(0.0, value))
-        # Сохраняются выключенные: новый бонус в обновлении будет включён.
-        off = data.get('bonuses_off')
-        if isinstance(off, list):
-            settings['bonuses'] = [kind for kind in BONUSES if kind not in off]
-        settings['server'] = clean_server(str(data.get('server'))) or DEFAULT_SERVER
-        if data.get('language') in TEXTS:
-            settings['language'] = data['language']
-        for kind, options in {**LOOKS, **DUEL_OPTIONS}.items():
-            if data.get(kind) in options:
-                settings[kind] = data[kind]
-        if settings['snake2'] == settings['snake']:
-            settings['snake2'] = next(s for s in SNAKES if s != settings['snake'])
-    except (OSError, ValueError, TypeError, AttributeError):
-        pass
+        except (TypeError, ValueError):
+            continue
+        settings[kind] = min(1.0, max(0.0, value))
+    # Сохраняются выключенные: новый бонус в обновлении будет включён.
+    off = data.get('bonuses_off')
+    if isinstance(off, list):
+        settings['bonuses'] = [kind for kind in BONUSES if kind not in off]
+    settings['server'] = clean_server(str(data.get('server'))) or DEFAULT_SERVER
+    # В самых старых настройках языка нет: тогда игра была только на русском
+    language = data.get('language', 'ru')
+    if isinstance(language, str) and language in TEXTS:
+        settings['language'] = language
+    for kind, options in {**LOOKS, **DUEL_OPTIONS}.items():
+        if data.get(kind) in options:
+            settings[kind] = data[kind]
+    if settings['snake2'] == settings['snake']:
+        settings['snake2'] = next(s for s in SNAKES if s != settings['snake'])
     return settings
 
 

@@ -136,11 +136,3 @@ class OnlinePlay:
             self.handle_arena_event(*event)
         if self.state != state:
             self.open(state)
-        if state == 'playing':
-            me = self.riders[session.seat]
-            wanted = me.boost_key is not None
-            if wanted != self.boost_sent:
-                self.boost_sent = wanted
-                session.boost(wanted)
-        else:
-            self.boost_sent = False

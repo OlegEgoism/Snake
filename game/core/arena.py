@@ -1,8 +1,8 @@
 """Правила игры: поле, яблоки и змейки.
 
 Модуль не знает ни о графике, ни о клавиатуре. Ему передают повороты и
-прошедшее время, он возвращает события. Одну и ту же арену можно запустить
-на одном компьютере или, в будущем, на сервере для игры по сети.
+прошедшее время, он возвращает события. В игре по сети такая арена есть у
+каждого из двоих, а главная — у того, кто создал игру.
 """
 import random
 
@@ -19,6 +19,8 @@ SPEED_LIMITS = 1, 60  # какая длительность шага годит�
 HISTORY = 14
 # Бонусы: сколько секунд лежат на поле
 BONUS_LIFE = {'banana': 3.0, 'mine': 10.0, 'lemon': 8.0}
+# Всё, что можно выключить в настройках
+BONUSES = (*BONUS_LIFE, 'poop', 'tail')
 POINTS = {'apple': 1, 'banana': 3, 'tail': 1}  # на сколько змейка вырастет и сколько даст очков
 MINE_CUT = 3  # на сколько клеток укорачивает мина
 LEMON_TIME = 5.0  # сколько секунд змейка ползёт медленнее
@@ -432,6 +434,12 @@ class Arena:
         else:
             self.finish(reason)
 
+    def reconsider_verdict(self):
+        """Решающее яблоко хозяина оказалось чужим: играем дальше."""
+        if self.verdict and self.verdict[0] == 'apples':
+            if not self.reached_goal(self.worms[0]):
+                self.verdict = None
+
     def arrival(self, worm):
         """Когда по часам матча змейка доползла до клетки, в которой стоит."""
         return self.clock - worm.progress * worm.step_frames / FPS
@@ -527,8 +535,7 @@ class Arena:
         self.stolen -= late
         guest.score += late
         host.forfeit(late)
-        if self.verdict and self.verdict[0] == 'apples' and not self.reached_goal(host):
-            self.verdict = None
+        self.reconsider_verdict()
 
     def drop_poop(self, worm):
         """Откладывает какашку сразу за хвостом. Возвращает клетку или None."""
@@ -589,7 +596,7 @@ class Arena:
                 raise ValueError('непонятно, чья это какашка')
             self.poops[read_cells([(x, y)])[0]] = owner
         self.kinds = tuple(
-            kind for kind in data['kinds'] if kind in (*BONUS_LIFE, 'poop', 'tail')
+            kind for kind in data['kinds'] if kind in BONUSES
         )
         # Наши часы отстают от хозяйских ровно на время пути сообщения.
         # Быть позади того, что уже пришло, они не могут.
@@ -624,8 +631,7 @@ class Arena:
                 return False
             self.rob(host)
             host.robbed_at = moment  # защиту хвоста вор тоже считает по своим часам
-            if self.verdict and self.verdict[0] == 'apples' and not self.reached_goal(host):
-                self.verdict = None
+            self.reconsider_verdict()
             worm.score += POINTS[kind]
             worm.eaten += POINTS[kind]
             return True
@@ -647,8 +653,7 @@ class Arena:
             host.forfeit(POINTS.get(kind, 0))
             if kind == 'lemon':
                 host.slow = 0.0
-            if self.verdict and self.verdict[0] == 'apples' and not self.reached_goal(host):
-                self.verdict = None  # решающее яблоко было чужим, играем дальше
+            self.reconsider_verdict()
         else:
             return False
         worm.score += POINTS.get(kind, 0)

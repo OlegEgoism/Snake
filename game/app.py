@@ -22,7 +22,9 @@ from game.core.records import NAME_LENGTH, NOTE_LENGTH, Records
 from game.graphics.art import SNAKES, Art
 from game.graphics.styles import ARTS
 from game.network.play import OnlinePlay
-from game.settings import BONUSES, DUEL_OPTIONS, LOOKS, VOLUMES, load_settings, save_settings
+from game.settings import (
+    BONUSES, DEFAULT_SERVER, DUEL_OPTIONS, LOOKS, VOLUMES, load_settings, save_settings,
+)
 from game.translations import TEXTS
 from game.ui.controls import Controls
 from game.ui.drawing import Drawing
@@ -406,7 +408,8 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
             'keys2': self.keys2,
             **self.volumes,
             'bonuses_off': [kind for kind in BONUSES if kind not in self.bonuses],
-            'server': self.server,
+            # Встроенный адрес не запоминаем: в новой версии он может смениться
+            'server': '' if self.server == DEFAULT_SERVER else self.server,
             'language': self.language,
             **self.look,
             **self.duel_rules,
@@ -482,7 +485,6 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
             for seat, (worm, player) in enumerate(zip(arena.worms, players))
         ]
         self.start_countdown(0)
-        self.boost_sent = False  # знает ли матч по сети, что мы ускорились
         self.new_record = False
         self.result = None  # запись об игре в таблице рекордов
         self.particles = []

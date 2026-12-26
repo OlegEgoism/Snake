@@ -22,6 +22,7 @@ def user_folder():
 DATA = user_folder()
 SETTINGS_FILE = os.path.join(DATA, 'settings.json')
 RECORDS_FILE = os.path.join(DATA, 'records.json')
+LOG_FILE = os.path.join(DATA, 'zmeika.log')  # последняя ошибка связи
 
 
 def prepare():

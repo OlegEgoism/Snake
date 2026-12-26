@@ -13,7 +13,7 @@ cp "$here/zmeika.desktop" "$root/usr/share/applications/"
 cp "$here/icon.png" "$root/usr/share/icons/hicolor/256x256/apps/zmeika.png"
 cat > "$root/DEBIAN/control" <<END
 Package: zmeika
-Version: $version
+Version: $(echo "$version" | sed 's/-/~/')
 Section: games
 Priority: optional
 Architecture: amd64

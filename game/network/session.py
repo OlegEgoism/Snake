@@ -7,24 +7,23 @@ HostSession — сторона хозяина, GuestSession — гостя. Дл
 и те же поля и методы.
 """
 import secrets
+import traceback
 
+from game import paths
+from game.constants import DUEL_APPLES_ON_FIELD, DUEL_COUNTDOWN_STEP, DUEL_STARTS
 from game.core.arena import (
-    BONUS_LIFE, HISTORY, NORMAL_PACE, POINTS, Arena, Rules, Worm, read_cells, read_number,
+    BONUSES, HISTORY, NORMAL_PACE, POINTS, Arena, Rules, Worm, read_cells, read_number,
 )
+from game.core.records import NAME_LENGTH
 from game.graphics.art import SNAKES
 from game.network.connection import PROTOCOL, Dial, Listener, local_addresses
 from game.network.relay import RelayDial, RelayRoom
-from game.core.records import NAME_LENGTH
 
-STARTS = ((5, 20), (14, 20))
-APPLES_ON_FIELD = 3
-COUNTDOWN = 3.0  # перед матчем
+COUNTDOWN = 3 * DUEL_COUNTDOWN_STEP  # перед матчем
 RESUME_COUNTDOWN = 1.5  # после паузы и обрыва связи
 PAUSE_LIMIT = 30.0
 WAIT_LIMIT = 15.0  # сколько ждать соперника, у которого пропала связь
 REPORT_EVERY = 0.1  # как часто хозяин рассылает состояние, если ничего не случилось
-
-
 VERDICT_WAIT = 1.5  # столько ждём, не был ли соперник раньше, прежде чем объявить итог
 REACTIONS = 4
 REACTION_TIME = 2.2  # сколько секунд видна реакция
@@ -34,6 +33,15 @@ MAX_EVENTS = 60  # событий в одном сообщении
 BAD_MESSAGE = (
     AttributeError, IndexError, KeyError, OverflowError, TypeError, ValueError,
 )
+
+
+def log_error():
+    """Записывает последнюю ошибку связи: игроку видно только «Связь потеряна»."""
+    try:
+        with open(paths.LOG_FILE, 'w', encoding='utf-8') as f:
+            f.write(traceback.format_exc())
+    except OSError:
+        pass
 
 
 def clean_name(name):
@@ -71,9 +79,6 @@ class Session:
 
     def turn(self, direction):
         self.arena.worms[self.seat].turn(direction)
-
-    def boost(self, on):
-        self.arena.worms[self.seat].boost = on
 
     def drop_poop(self):
         """Возвращает клетку, куда легла какашка, или None."""
@@ -173,7 +178,7 @@ class HostSession(Session):
 
     def start_round(self):
         self.arena = Arena(
-            STARTS, APPLES_ON_FIELD, self.rules, first_rows=15, bonuses=self.bonuses,
+            DUEL_STARTS, DUEL_APPLES_ON_FIELD, self.rules, first_rows=15, bonuses=self.bonuses,
             pace=self.pace,
         )
         self.arena.worms[1].remote = True
@@ -210,11 +215,13 @@ class HostSession(Session):
             try:
                 self.welcome(link, hello)
             except BAD_MESSAGE:
+                log_error()
                 link.drop()
         for message in self.link.poll() if self.link else ():
             try:
                 self.receive(message)
             except BAD_MESSAGE:
+                log_error()
                 self.link.drop()
             if self.link is None:
                 break  # соперник попрощался
@@ -282,7 +289,8 @@ class HostSession(Session):
         link.start()
         returned = self.token is not None and hello.get('token') == self.token
         playing = self.phase in ('play', 'pause')
-        if self.names[1] is not None and not returned and (self.link or playing):
+        alive = self.link and not self.link.lost
+        if self.names[1] is not None and not returned and (alive or playing):
             link.close({'t': 'refuse', 'reason': 'busy'})
             return
         if returned and self.link:
@@ -414,7 +422,7 @@ class GuestSession(Session):
         self.dial = dial(self.hello)
         self.retry_in = 0.0
         self.report_in = 0.0
-        # Съеденное, которое хозяин ещё не подтвердил: [номер, клетка, что это]
+        # Съеденное, которое хозяин ещё не подтвердил: [номер, клетка, что это, когда]
         self.eaten = []
         self.eaten_count = 0
         self.denied = 0
@@ -454,6 +462,7 @@ class GuestSession(Session):
             try:
                 events += self.receive(message)
             except BAD_MESSAGE:
+                log_error()
                 self.ended = 'lost'  # такое состояние показать нельзя
                 return []
             if self.link is None:
@@ -588,7 +597,7 @@ class GuestSession(Session):
         if message['arena'] is not None:
             fresh = arena is None or message['round'] != self.round
             if fresh:
-                arena = Arena(STARTS, 0, rules)
+                arena = Arena(DUEL_STARTS, 0, rules)
                 arena.hosted = False
                 arena.worms[0].remote = True
             own = arena.worms[1]
@@ -648,7 +657,7 @@ class GuestSession(Session):
         if name not in ('eat', 'crash', 'drop') or worm not in (0, 1):
             raise ValueError('непонятное событие')
         if name == 'eat':
-            if kind not in ('apple', 'poop', 'tail', *BONUS_LIFE):
+            if kind not in ('apple', *BONUSES):
                 raise ValueError('неизвестный бонус')
             return name, arena.worms[worm], read_cells([cell])[0], kind
         if name == 'drop':

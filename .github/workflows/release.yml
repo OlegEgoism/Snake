@@ -63,7 +63,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
-      - run: pip install pyinstaller==6.22.3 -r requirements.txt
+      - run: pip install pyinstaller==6.22.3 certifi -r requirements.txt
       - run: pyinstaller packaging/zmeika.spec
       - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$($env:GITHUB_REF_NAME.TrimStart(''v''))" packaging\windows.iss'
       - name: Установить и проверить

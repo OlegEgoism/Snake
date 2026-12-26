@@ -21,6 +21,7 @@ CODE_LENGTH = 8
 MAX_ROOMS = 200
 MAX_BODY = 128 * 1024
 MAX_WAITING = 400  # непрочитанных сообщений у одного игрока
+MAX_WAITING_SIZE = 512 * 1024  # и сколько знаков они занимают вместе
 ROOM_LIFE = 120  # секунд без хозяина, после которых комната закрывается
 SEAT_LIFE = 20  # столько молчит гость, прежде чем его место можно занять
 
@@ -38,16 +39,21 @@ class Seat:
         self.restart()
 
     def restart(self):
-        self.waiting = []
+        self.waiting = []  # текстом: так они занимают гораздо меньше памяти
         self.first = 1  # номер первого из ждущих сообщений
         self.received = 0  # номер последнего сообщения, принятого от игрока
 
     def put(self, messages):
-        self.waiting += messages
-        extra = len(self.waiting) - MAX_WAITING
-        if extra > 0:
-            del self.waiting[:extra]
-            self.first += extra
+        self.waiting += [json.dumps(message) for message in messages]
+        size = keep = 0
+        for text in reversed(self.waiting):
+            size += len(text)
+            if keep == MAX_WAITING or size > MAX_WAITING_SIZE:
+                break
+            keep += 1
+        extra = len(self.waiting) - keep
+        del self.waiting[:extra]
+        self.first += extra
 
     def confirm(self, number):
         """Игрок получил все сообщения до number включительно."""
@@ -133,7 +139,8 @@ def sync(data):
         del rooms[data['code']]
         raise Refusal('key')
     return {
-        'epoch': room.epoch, 'first': me.first, 'messages': me.waiting,
+        'epoch': room.epoch, 'first': me.first,
+        'messages': [json.loads(text) for text in me.waiting],
         'idle': None if other is None else round(now - other.seen, 3),
     }
 
@@ -167,7 +174,9 @@ def handle(method, path, body):
             return '200 OK', action(data)
     except Refusal as refusal:
         return '200 OK', {'error': str(refusal)}
-    except (AttributeError, KeyError, RecursionError, TypeError, ValueError):
+    except (
+        AttributeError, KeyError, OverflowError, RecursionError, TypeError, ValueError,
+    ):
         return '400 Bad Request', {'error': 'bad'}
 
 
@@ -181,7 +190,7 @@ def application(environ, start_response):
     else:
         body = environ['wsgi.input'].read(length)
         status, answer = handle(environ['REQUEST_METHOD'], environ.get('PATH_INFO', ''), body)
-    data = json.dumps(answer, ensure_ascii=False).encode()
+    data = json.dumps(answer, ensure_ascii=environ['REQUEST_METHOD'] != 'GET').encode()
     start_response(status, [
         ('Content-Type', 'application/json; charset=utf-8'),
         ('Content-Length', str(len(data))),

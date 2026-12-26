@@ -1,7 +1,13 @@
-**Windows 10 и 11:** скачайте файл `…-windows-setup.exe` и запустите. Если Windows покажет предупреждение о неизвестном издателе, нажмите «Подробнее» → «Выполнить в любом случае»: у игры нет платной подписи.
+Both players need the same version for an online game. · Для игры по сети у обоих должна быть одна и та же версия.
 
-**Ubuntu, Debian, Mint:** скачайте файл `….deb` и откройте двойным щелчком или установите командой `sudo apt install ./имя-файла.deb`. Игра появится в меню приложений.
+## English
 
-**Другой Linux:** распакуйте `….tar.gz` и запустите `zmeika` из папки.
+- **Windows 10 and 11:** download the `…-windows-setup.exe` file and run it. If Windows warns about an unknown publisher, click “More info” → “Run anyway”: the game has no paid signature.
+- **Ubuntu, Debian, Mint:** download the `….deb` file and open it, or install it with `sudo apt install ./file-name.deb`. The game appears in the applications menu.
+- **Other Linux systems:** unpack `….tar.gz` and run `zmeika` from the folder.
 
-Для игры по сети у обоих игроков должна быть одна и та же версия.
+## Русский
+
+- **Windows 10 и 11:** скачайте файл `…-windows-setup.exe` и запустите. Если Windows предупредит о неизвестном издателе, нажмите «Подробнее» → «Выполнить в любом случае»: у игры нет платной подписи.
+- **Ubuntu, Debian, Mint:** скачайте файл `….deb` и откройте его или установите командой `sudo apt install ./имя-файла.deb`. Игра появится в меню приложений.
+- **Другой Linux:** распакуйте `….tar.gz` и запустите `zmeika` из папки.

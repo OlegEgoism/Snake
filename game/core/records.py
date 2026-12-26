@@ -1,4 +1,4 @@
-"""Игроки и результаты игр. Хранятся в records.json рядом с игрой."""
+"""Игроки и результаты игр. Хранятся в records.json в папке пользователя."""
 import json
 import os
 from datetime import datetime
@@ -18,6 +18,7 @@ class Records:
         self.duels = []  # [{'players': [1, 2], 'scores': [9, 7], 'winner': 1, 'time': '…'}]
         self.current = 1
         self.second = None  # с кем играет текущий игрок
+        self.read_only = False  # файл прочитать не вышло: перезаписывать его нельзя
         self.load()
         if not self.players:
             self.players = [{'id': 1, 'name': first_name}]
@@ -57,17 +58,23 @@ class Records:
             ]
             self.current = int(data.get('current', 1))
             self.second = data.get('second')
-        except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        except OSError:
+            self.read_only = True  # файл цел, просто сейчас недоступен
+            return
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
             # Испорченный файл не затираем, а откладываем в сторону
             try:
-                os.replace(self.path, self.path + '.bak')
+                stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
+                os.replace(self.path, f'{self.path}.{stamp}.bak')
             except OSError:
-                pass
+                self.read_only = True
             return
         self.players, self.games, self.duels = players, games, duels
 
     def save(self):
         """Пишет во временный файл и подменяет им старый: сбой не испортит рекорды."""
+        if self.read_only:
+            return
         data = {
             'current': self.current, 'second': self.second, 'players': self.players,
             'games': self.games, 'duels': self.duels,

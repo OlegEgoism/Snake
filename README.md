@@ -1,10 +1,176 @@
-# Змейка
+# Snake · Змейка
+
+**[English](#english) · [Русский](#русский)**
+
+![Menu, game styles, appearance, records and a two-player match · Меню, стили, оформление, рекорды и игра вдвоём](docs/screenshots.png)
+
+## English
+
+A Snake game in Python and pygame-ce for one or two players, on one computer or over the network: four styles, six backgrounds, six snakes, a high score table and six languages.
+
+### Installation
+
+Download the game from the [releases page](https://github.com/OlegEgoism/Snake/releases/latest). You do not need Python.
+
+- **Windows 10 and 11:** download the `…-windows-setup.exe` file and run it. The game has no paid signature, so Windows may show a warning: click “More info” → “Run anyway”.
+- **Ubuntu, Debian, Mint:** download the `….deb` file and open it, or install it with `sudo apt install ./file-name.deb`.
+- **Other Linux systems:** unpack `….tar.gz` and run `zmeika` from the folder.
+
+To update, install the new version over the old one. Your records and settings are kept: they are stored in your user folder, `%APPDATA%\zmeika` on Windows and `~/.local/share/zmeika` on Linux. They also stay when you uninstall the game.
+
+### Features
+
+- **Two players** on one computer. See the rules below.
+- **Online game** with a connection key.
+- **Appearance** (Settings → Appearance). Mix anything you like and see the result at once:
+  - style: Embroidery, Paper, Neon, Pixels;
+  - background: No picture, Stadium, Meadow, Ocean, Desert, Space;
+  - snake: Coral, Python, Cobra, Candy, Skeleton, Rainbow.
+- **Bonuses**: a banana, a mine and a lemon, plus poops and tail theft in matches. Each can be turned off.
+- **Illustrated guide**: “How to play” in the main menu, six pages.
+- **Speed** (Settings → Speed): five levels, from 1 to 5. Apples speed the snake up gradually, by no more than 1.6 times. Online, the choice of the player who created the game applies.
+- **Volume** of music and sounds is set separately. Hitting a wall, touching a tail, apples and bonuses all sound different.
+- **Players** (Settings → Player). Create up to eight players, choose who is playing and rename them.
+- **Top 10** (a button in the main menu), for all players or just one, with date and time. You can add a note to your own records, right after a game or in the table.
+- **Boost**. Hold a direction key and the snake speeds up after a quarter of a second. Press it twice to speed up at once.
+- **Languages**: Russian, English, Spanish, German, French and Portuguese. On first launch the game uses the system language.
+- A window of any size and full screen. The picture is drawn for the window size and stays sharp.
+- The game pauses by itself when you switch to another window. A 3-2-1 countdown follows every pause.
+
+### Bonuses
+
+They appear on the field every few seconds, in addition to apples.
+
+| Bonus | What it does | How long it stays |
+| --- | --- | --- |
+| Banana | +3 apples: both score and length | 3 seconds |
+| Mine | makes the snake 3 cells shorter, the score stays | 10 seconds |
+| Lemon | slows the snake down for 5 seconds | 8 seconds |
+
+A bonus blinks before it disappears. Turn bonuses on and off in Settings → Bonuses; changes apply from the next game. Online, the choice of the player who created the game applies.
+
+### Two players
+
+- The snake that collects more apples wins.
+- A match lasts a set time (1, 2, 3 or 5 minutes) or goes up to 10, 15, 25 or 50 apples, and the first to collect them wins. Set this in Settings → Two players or just before a match.
+- Hit yourself or a wall and you lose.
+- Snakes pass freely through each other.
+- An equal score is a draw.
+- **Poops.** Every 5 apples eaten give the snake one poop. Drop it behind your tail with `E` (first player) or `Enter` (second player). The rival loses 5 points for crawling over it. Your own is harmless: it has your snake's colour under it. Your stock is shown under the score.
+- **Tail theft.** Touch the very tip of the rival's tail with your head to steal an apple: +1 for you, −1 point and −1 cell of length for the rival. The tail is then protected for 1.5 seconds. There is nothing to steal from a snake with no points or only one cell long.
+- The game keeps a tally of wins for each pair of players. Matches do not count towards the Top 10.
+
+### Online game
+
+1. The first player opens “Online game”, chooses “At home” or “Internet” and the match rules, and clicks “Create a game”. A key appears, for example `K7PX-3MQA-9TRB`.
+2. They send the key to the other player. There is a “Copy the key” button.
+3. The other player clicks “Join a game” and types or pastes the key (`Ctrl+V`).
+4. Both click “Ready”.
+
+The rules are the same as for two players on one computer. In addition:
+
+- each player has one pause per match, up to 30 seconds;
+- if the connection is lost, the match waits 15 seconds; then the player who created the game gets the win, and for the guest the match just ends;
+- whoever leaves during a match loses it;
+- a contested apple goes to the snake that reached it first, not to the one whose message arrived first;
+- keys `1`–`4` show the rival a reaction: laughter, surprise, tears or a heart;
+- you can drop a poop with either player's key, `E` or `Enter` by default;
+- a tail theft is decided by what the thief saw on their own screen;
+- the win tally lasts until one of the players leaves and is not saved to the records.
+
+**At home.** If both computers are on the same home network, there is nothing to set up. The key has 12 characters. If the firewall asks, allow the game to use the network: it uses TCP ports 47600–47615.
+
+**Internet.** This needs a server that passes messages between the players. One is already running, and its address is built into the game. You can run your own for free on PythonAnywhere: see the [instructions](server/README.md). The key has 8 characters. Each computer moves its own snake, so network delay does not affect your controls. You see the rival's snake slightly late, so an apple that was already counted sometimes goes to the player who really got there first.
+
+Both players need the same version of the game. Internet games use HTTPS; home network games are not encrypted.
+
+### Controls
+
+| Action | Keys |
+| --- | --- |
+| Move, one player | `W` `A` `S` `D` or arrows; works with a Russian keyboard layout too |
+| Move, two players | first player: `W` `A` `S` `D`, second player: arrows |
+| Boost | hold a direction key |
+| Drop a poop (match) | `E` for the first player, `Enter` for the second |
+| Reactions (online game) | `1` `2` `3` `4` |
+| Pause and resume | `Space`, `P`, `Esc` or the button on the panel |
+| Menu | mouse, or arrows and `Enter` |
+| Overall volume | `+` and `-`, mouse wheel |
+| Music and sounds separately | sliders in the settings and on the pause screen |
+| Mute and unmute | `M` or the button on the panel |
+| Full screen | `F11` |
+
+Both players' movement and poop keys can be changed in Settings → Controls.
+
+### Running from source
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+python Snake.py
+```
+
+If you have the original `pygame` installed, remove it first with `pip uninstall pygame`. It does not work alongside `pygame-ce`.
+
+### Project structure
+
+```
+Snake.py              starts the game
+game/
+  app.py              window, screen changes, main loop
+  settings.py         player's settings
+  constants.py        screen sizes and durations
+  paths.py            where files are stored
+  translations.py     texts in six languages
+  check.py            self-check of a packaged game
+  core/               rules: field and snakes (arena.py), players and records (records.py)
+  network/            home network (connection.py), server (relay.py), match (session.py, play.py)
+  graphics/           drawing (art.py), styles (styles.py), backgrounds (pictures.py)
+  ui/                 buttons, screens and their drawing, mouse and keyboard
+server/               server for internet games
+assets/               sounds and pictures
+docs/                 screenshots for this README
+packaging/            builds for Windows and Linux
+```
+
+To release a new version, push a tag such as `v1.0.1` to GitHub. The game is then built, checked and published on the releases page automatically.
+
+```bash
+git tag v1.0.1
+```
+
+```bash
+git push origin v1.0.1
+```
+
+To extend the game:
+
+- a language: add it to `LANGUAGES` and `TEXTS` in `translations.py`;
+- a style: add a class to `ARTS` in `graphics/styles.py`;
+- a background: add a function to `PAINTERS` in `graphics/pictures.py`;
+- a snake: add its colours to `SNAKES` in `graphics/art.py`.
+
+New styles, backgrounds and snakes also need a name in `translations.py`.
+
+---
+
+## Русский
 
 Игра «Змейка» на Python и pygame-ce для одного или двоих, за одним компьютером или по сети: четыре стиля, шесть фонов, шесть змеек, таблица рекордов и шесть языков.
 
-![Меню, стили игры, оформление, рекорды и игра вдвоём](docs/screenshots.png)
+### Установка
 
-## Возможности
+Готовая игра лежит на [странице загрузки](https://github.com/OlegEgoism/Snake/releases/latest), Python для неё не нужен.
+
+- **Windows 10 и 11:** скачайте файл `…-windows-setup.exe` и запустите. У игры нет платной подписи, поэтому Windows может показать предупреждение: нажмите «Подробнее» → «Выполнить в любом случае».
+- **Ubuntu, Debian, Mint:** скачайте файл `….deb` и откройте его или установите командой `sudo apt install ./имя-файла.deb`.
+- **Другой Linux:** распакуйте `….tar.gz` и запустите `zmeika` из папки.
+
+Чтобы обновить игру, установите новую версию поверх старой. Рекорды и настройки сохранятся: они лежат в папке пользователя, `%APPDATA%\zmeika` в Windows и `~/.local/share/zmeika` в Linux. При удалении игры они тоже остаются.
+
+### Возможности
 
 - **Игра вдвоём** на одном компьютере. Правила ниже.
 - **Игра по сети** с ключом подключения.
@@ -23,7 +189,7 @@
 - Окно любого размера и полный экран. Картинка рисуется под размер окна и остаётся чёткой.
 - Пауза включается сама, если переключиться на другое окно. После паузы идёт отсчёт 3-2-1.
 
-## Бонусы
+### Бонусы
 
 Появляются на поле раз в несколько секунд, кроме яблок.
 
@@ -35,7 +201,7 @@
 
 Перед исчезновением бонус мигает. Включить и выключить их можно в Настройки → Бонусы, изменения действуют со следующей игры. По сети действует выбор того, кто создал игру.
 
-## Игра вдвоём
+### Игра вдвоём
 
 - Побеждает змейка, которая собрала больше яблок.
 - Матч идёт на время (1, 2, 3 или 5 минут) или до 10, 15, 25 или 50 яблок: побеждает тот, кто наберёт их первым. Условия задаются в Настройки → Игра вдвоём или перед матчем.
@@ -46,7 +212,7 @@
 - **Кража хвоста.** Коснитесь головой самого кончика чужого хвоста и заберёте яблоко: вам +1, сопернику −1 очко и −1 клетка длины. После кражи хвост 1,5 секунды защищён. У змейки без очков или длиной в одну клетку красть нечего.
 - Игра помнит счёт побед каждой пары игроков. В Топ-10 матчи не входят.
 
-## Игра по сети
+### Игра по сети
 
 1. Первый игрок открывает «Игра по сети», выбирает «Дома» или «Через интернет», условия матча и нажимает «Создать игру». Появится ключ, например `K7PX-3MQA-9TRB`.
 2. Он отправляет ключ сопернику. Есть кнопка «Скопировать ключ».
@@ -70,7 +236,7 @@
 
 Версии игры у обоих должны совпадать. Через интернет данные идут по HTTPS, в домашней сети — без шифрования.
 
-## Управление
+### Управление
 
 | Действие | Клавиши |
 | --- | --- |
@@ -88,26 +254,19 @@
 
 Клавиши движения и какашки обоих игроков можно переназначить: Настройки → Управление.
 
-## Установка
-
-Готовая игра лежит на [странице загрузки](https://github.com/OlegEgoism/Snake/releases/latest), Python для неё не нужен.
-
-- **Windows 10 и 11:** скачайте файл `…-windows-setup.exe` и запустите. У игры нет платной подписи, поэтому Windows может показать предупреждение: нажмите «Подробнее» → «Выполнить в любом случае».
-- **Ubuntu, Debian, Mint:** скачайте файл `….deb` и откройте его или установите командой `sudo apt install ./имя-файла.deb`.
-- **Другой Linux:** распакуйте `….tar.gz` и запустите `zmeika` из папки.
-
-Чтобы обновить игру, установите новую версию поверх старой. Рекорды и настройки сохранятся: они лежат в папке пользователя, `%APPDATA%\zmeika` в Windows и `~/.local/share/zmeika` в Linux. При удалении игры они тоже остаются.
-
-## Запуск из исходного кода
+### Запуск из исходного кода
 
 ```bash
 pip install -r requirements.txt
+```
+
+```bash
 python Snake.py
 ```
 
 Если раньше стоял обычный `pygame`, сначала удалите его: `pip uninstall pygame`. Вместе с `pygame-ce` он работать не будет.
 
-## Устройство проекта
+### Устройство проекта
 
 ```
 Snake.py              запуск игры
