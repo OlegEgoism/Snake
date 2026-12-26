@@ -11,6 +11,8 @@ from random import Random
 
 import pygame
 
+from game.graphics.solid import solid
+
 CELL = 4  # клетка поля — 4×4 стежка
 TRACE = 2.2  # длина шлейфа за хвостом, в клетках
 
@@ -454,7 +456,8 @@ class Art:
             top = (block.x + u * 0.2, block.y, block.width - u * 0.4, u * 0.14)
             pygame.draw.rect(s, shade(color, 0.05), top)
 
-        return self.render(1, 1, color, paint).convert()
+        tile = self.render(1, 1, color, paint)
+        return tile.convert(solid(tile.get_size()))
 
     def cover(self, surface, rect, color, origin=(0, 0)):
         """Застилает прямоугольник канвой; origin — начало сетки стежков."""
@@ -476,7 +479,7 @@ class Art:
         rng = Random(5)
         w, h = surface.get_size()
         for length, size, horizontal in ((h, (w, self.unit), 1), (w, (self.unit, h), 0)):
-            strip = pygame.Surface(size)
+            strip = solid(size)
             for offset in range(0, length, self.unit):
                 strip.fill(rng.choice(((0, 0, 0), (255, 255, 255))))
                 strip.set_alpha(rng.randrange(strength))
@@ -496,7 +499,7 @@ class Art:
     def field(self, cols, rows, image=None):
         """Игровое поле: ткань стиля или картинка image, переведённая в стиль."""
         cell = CELL * self.unit
-        surface = pygame.Surface((cols * cell, rows * cell)).convert()
+        surface = solid((cols * cell, rows * cell))
         if image:
             self.draw_picture(surface, image, cols * CELL, rows * CELL)
             self.checker(surface, cols, rows)
@@ -517,7 +520,7 @@ class Art:
     def checker(self, surface, cols, rows, strength=16):
         """Сетка клеток поверх картинки: по ней видно, где повернуть."""
         cell = CELL * self.unit
-        tile = pygame.Surface((cell, cell))
+        tile = solid((cell, cell))
         tile.fill((255, 255, 255))
         tile.set_alpha(strength)
         for col in range(cols):
@@ -641,7 +644,7 @@ class Art:
         fringe = 3
         surface = pygame.Surface((width * u, (height + fringe) * u), pygame.SRCALPHA)
         self.draw_towel_edge(surface, width, height, fringe)
-        cloth = pygame.Surface((width * u, height * u)).convert()
+        cloth = solid((width * u, height * u))
         self.draw_towel_cloth(cloth, width, height)
         band = self.embroider(ribbon_pattern(width - 6, self.c.CARD_ACCENT))
         cloth.blit(band, (3 * u, 3 * u))

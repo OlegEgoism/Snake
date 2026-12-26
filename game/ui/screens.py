@@ -568,7 +568,8 @@ class Screens:
     def draw(self):
         if pygame.display.get_surface().get_size() != self.dim.get_size():
             self.layout()
-        self.window = pygame.display.get_surface()
+        screen = pygame.display.get_surface()
+        self.window = self.canvas or screen
         # Ткань вокруг игры неподвижна. Всё окно обновляется, только когда экран
         # меняется, поэтому игра не тормозит и на мониторах 4K и 5K.
         t = self.state_time - (CRASH_PAUSE if self.state == 'game_over' else 0)
@@ -600,6 +601,9 @@ class Screens:
             'game_over': self.draw_game_over,
         }[self.state]()
         self.shift = 0
+        if self.canvas:
+            area = screen.get_rect() if whole else self.view
+            screen.blit(self.canvas, area, area)
         if whole:
             pygame.display.flip()
         else:

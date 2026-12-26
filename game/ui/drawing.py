@@ -7,6 +7,7 @@ from game.constants import CENTER, FIELD_X, FIELD_Y, HEIGHT
 from game.core.arena import COLS, ROWS
 from game.graphics.art import CELL, frame_pattern, tree_pattern
 from game.graphics.pictures import picture_image
+from game.graphics.solid import solid
 from game.settings import ARROW_KEYS
 from game.ui.widgets import patch_center
 
@@ -126,7 +127,7 @@ class Drawing:
         if name not in self.backgrounds:
             art, unit = self.art, self.art.unit
             size = self.window.get_size()
-            surface = pygame.Surface(size).convert()
+            surface = solid(size)
             art.cover(surface, surface.get_rect(), art.c.CLOTH_DARK, self.origin)
             art.uneven(surface, 9)
             surface.blit(art.vignette(size, 110), (0, 0))

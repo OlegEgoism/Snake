@@ -9,6 +9,7 @@ from random import Random
 import pygame
 
 from game.graphics.art import CELL, Art, Palette, mix, shade
+from game.graphics.solid import solid
 
 
 # --- Бумага: аппликация из цветного картона ---
@@ -172,7 +173,7 @@ class NeonArt(Art):
         edges.fill((110, 130, 190), special_flags=pygame.BLEND_RGB_MULT)
         edges = pygame.transform.smoothscale(edges, size)
         surface.blit(edges, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
-        line = pygame.Surface((size[0], max(1, self.unit // 4)))
+        line = solid((size[0], max(1, self.unit // 4)))
         line.set_alpha(46)
         for y in range(0, size[1], self.unit):
             surface.blit(line, (0, y))
@@ -188,7 +189,7 @@ class NeonArt(Art):
     def draw_towel_cloth(self, cloth, width, height):
         """Стеклянная панель; контур рисует draw_towel_rim."""
         cloth.fill(self.c.CARD)
-        shine = pygame.Surface((cloth.get_width(), self.unit * 30))
+        shine = solid((cloth.get_width(), self.unit * 30))
         shine.fill((60, 70, 160))
         for i in range(30):
             part = pygame.Rect(0, i * self.unit, cloth.get_width(), self.unit)
@@ -298,7 +299,7 @@ class PixelArt(Art):
         """Редкие точки посветлее вместо фактуры ткани."""
         rng = Random(5)
         w, h = surface.get_size()
-        dot = pygame.Surface((self.unit, self.unit))
+        dot = solid((self.unit, self.unit))
         dot.fill((255, 255, 255))
         dot.set_alpha(9)
         cols, rows = w // self.unit + 1, h // self.unit + 1

@@ -11,6 +11,7 @@ import pygame
 
 from game import paths
 from game.graphics.art import mix, strand
+from game.graphics.solid import solid
 
 SCALE = 4  # пикселей на стежок в исходной картинке
 WIDTH, HEIGHT = 80, 120
@@ -18,7 +19,7 @@ WIDTH, HEIGHT = 80, 120
 
 class Canvas:
     def __init__(self):
-        self.surface = pygame.Surface((WIDTH * SCALE, HEIGHT * SCALE))
+        self.surface = solid((WIDTH * SCALE, HEIGHT * SCALE))
 
     def gradient(self, *colors):
         """Вертикальный переход через несколько цветов."""

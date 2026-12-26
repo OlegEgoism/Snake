@@ -20,6 +20,7 @@ from game.core.arena import (
 )
 from game.core.records import NAME_LENGTH, NOTE_LENGTH, Records
 from game.graphics.art import SNAKES, Art
+from game.graphics.solid import solid
 from game.graphics.styles import ARTS
 from game.network.play import OnlinePlay
 from game.settings import (
@@ -165,7 +166,9 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.scene = None  # что нарисовано сейчас; None — перерисовать всё
         self.backdrop = None
         self.shift = 0  # сдвиг выезжающего окна по вертикали
-        self.dim = pygame.Surface((width, height)).convert()
+        self.dim = solid((width, height))
+        # Запасной кадр для окна с прозрачностью, см. game/graphics/solid.py
+        self.canvas = solid((width, height)) if self.window.get_masks()[3] else None
         self.apply_look()
 
     def art_for(self, style):
