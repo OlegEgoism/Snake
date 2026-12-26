@@ -16,6 +16,7 @@ def check(report, picture):
         import pygame
 
         from game import paths
+        from game.about import VERSION
         from game.app import SnakeGame
         from game.network.relay import Api
         from game.settings import DEFAULT_SERVER
@@ -34,7 +35,7 @@ def check(report, picture):
         game.draw()
         pygame.image.save(game.window, picture)
         game.save()
-        lines.append(f'игра: ок, Python {sys.version.split()[0]}, pygame-ce {pygame.ver}')
+        lines.append(f'игра {VERSION}: ок, Python {sys.version.split()[0]}, pygame-ce {pygame.ver}')
         api = Api(DEFAULT_SERVER)
         room = api.post('create', {})
         api.post('leave', {'code': room['code'], 'token': room['token']})

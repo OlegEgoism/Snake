@@ -125,6 +125,7 @@ game/
   constants.py        screen sizes and durations
   paths.py            where files are stored
   translations.py     texts in six languages
+  about.py            version, author and project page
   check.py            self-check of a packaged game
   core/               rules: field and snakes (arena.py), players and records (records.py)
   network/            home network (connection.py), server (relay.py), match (session.py, play.py)
@@ -136,14 +137,14 @@ docs/                 screenshots for this README
 packaging/            builds for Windows, Mac and Linux
 ```
 
-To release a new version, push a tag such as `v1.0.1` to GitHub. The game is then built, checked and published on the releases page automatically.
+To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.0.2`, to GitHub. The game is then built, checked and published on the releases page automatically.
 
 ```bash
-git tag v1.0.1
+git tag v1.0.2
 ```
 
 ```bash
-git push origin v1.0.1
+git push origin v1.0.2
 ```
 
 To extend the game:
@@ -154,6 +155,12 @@ To extend the game:
 - a snake: add its colours to `SNAKES` in `graphics/art.py`.
 
 New styles, backgrounds and snakes also need a name in `translations.py`.
+
+### Author
+
+[OlegEgoism](https://github.com/OlegEgoism) · project page: <https://github.com/OlegEgoism/Snake>
+
+The game version is shown at the bottom of the main menu.
 
 ---
 
@@ -278,6 +285,7 @@ game/
   constants.py        размеры экрана и длительности
   paths.py            где лежат файлы
   translations.py     тексты на шести языках
+  about.py            версия, автор и страница проекта
   check.py            самопроверка собранной игры
   core/               правила: поле и змейки (arena.py), игроки и рекорды (records.py)
   network/            домашняя сеть (connection.py), сервер (relay.py), матч (session.py, play.py)
@@ -289,14 +297,14 @@ docs/                 скриншоты для README
 packaging/            сборка для Windows, Mac и Linux
 ```
 
-Чтобы выпустить новую версию, отправьте на GitHub метку, например `v1.0.1`: игра соберётся, проверится и появится на странице загрузки сама.
+Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.0.2`: игра соберётся, проверится и появится на странице загрузки сама.
 
 ```bash
-git tag v1.0.1
+git tag v1.0.2
 ```
 
 ```bash
-git push origin v1.0.1
+git push origin v1.0.2
 ```
 
 Как дополнить игру:
@@ -307,3 +315,9 @@ git push origin v1.0.1
 - змейку — добавьте раскраску в `SNAKES` в `graphics/art.py`.
 
 Для новых стилей, картинок и змеек нужно ещё название в `translations.py`.
+
+### Автор
+
+[OlegEgoism](https://github.com/OlegEgoism) · страница проекта: <https://github.com/OlegEgoism/Snake>
+
+Версия игры написана внизу главного меню.

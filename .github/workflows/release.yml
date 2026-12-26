@@ -13,7 +13,17 @@ env:
   PYTHONUTF8: '1'
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Метка должна совпадать с версией в game/about.py
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          grep -qx "VERSION = '${tag%%-*}'.*" game/about.py || { grep '^VERSION' game/about.py; exit 1; }
+
   linux:
+    needs: version
     # Старая система: собранное на ней запустится и на более новых
     runs-on: ubuntu-22.04
     steps:
@@ -54,6 +64,7 @@ jobs:
           path: linux.png
 
   windows:
+    needs: version
     runs-on: windows-2025
     defaults:
       run:
@@ -101,6 +112,7 @@ jobs:
           path: windows*.png
 
   mac:
+    needs: version
     # Файл общий для Apple и Intel, а компьютеров с Intel у GitHub больше свободных
     runs-on: macos-15-intel
     steps:
