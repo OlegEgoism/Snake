@@ -1,0 +1,124 @@
+# Собирает игру для Windows и Linux и выкладывает на страницу загрузки.
+# Запускается меткой версии: git tag v1.0.0 && git push origin v1.0.0
+name: Сборка
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  linux:
+    # Старая система: собранное на ней запустится и на более новых
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: pip install pyinstaller==6.22.3 -r requirements.txt
+      - run: pyinstaller packaging/zmeika.spec
+      - run: ./packaging/linux.sh "${GITHUB_REF_NAME#v}"
+      - name: Установить пакет и проверить
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ./dist/*.deb xvfb
+          zmeika --check check.txt linux.png || { cat check.txt; exit 1; }
+          cat check.txt
+          code=0
+          SDL_AUDIODRIVER=dummy timeout 8 xvfb-run -a zmeika || code=$?
+          test "$code" = 124
+      - name: Проверить на Fedora
+        run: |
+          docker run --rm -v "$PWD/dist:/dist" fedora:latest sh -c \
+            '/dist/zmeika/zmeika --check /tmp/check.txt /tmp/check.png; code=$?; cat /tmp/check.txt; exit $code'
+      - name: Удалить пакет
+        run: |
+          sudo apt-get remove -y zmeika
+          test ! -e /opt/zmeika
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: check-linux
+          path: linux.png
+
+  windows:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: pip install pyinstaller==6.22.3 -r requirements.txt
+      - run: pyinstaller packaging/zmeika.spec
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$($env:GITHUB_REF_NAME.TrimStart(''v''))" packaging\windows.iss'
+      - name: Установить и проверить
+        run: |
+          $setup = (Get-Item dist\*-setup.exe).FullName
+          $p = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS=desktopicon' -Wait -PassThru
+          if ($p.ExitCode) { throw "установщик: $($p.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\Programs\Zmeika"
+          $p = Start-Process "$app\zmeika.exe" "--check `"$PWD\check.txt`" `"$PWD\windows.png`"" -Wait -PassThru
+          Get-Content check.txt
+          if ($p.ExitCode) { throw "самопроверка: $($p.ExitCode)" }
+          Get-ChildItem ([Environment]::GetFolderPath('Desktop')), "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk | Select-Object FullName
+          $env:SDL_AUDIODRIVER = 'dummy'
+          $game = Start-Process "$app\zmeika.exe" -PassThru
+          Start-Sleep 8
+          if ($game.HasExited) { throw "игра закрылась: $($game.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          $picture.Save("$PWD\windows-screen.png")
+          Stop-Process $game
+          Start-Sleep 2
+          $p = Start-Process "$app\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait -PassThru
+          Start-Sleep 3
+          if (Test-Path "$app\zmeika.exe") { throw 'игра не удалилась' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/*-setup.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: check-windows
+          path: windows*.png
+
+  release:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+      - run: |
+          case "$GITHUB_REF_NAME" in
+            *-*)  # пробный выпуск, например v1.0.0-rc1: вместе со снимками проверки
+              gh release create "$GITHUB_REF_NAME" files/*/* --prerelease --verify-tag \
+                --title "Пробная сборка ${GITHUB_REF_NAME#v}" --notes 'Для проверки.' ;;
+            *)
+              gh release create "$GITHUB_REF_NAME" files/linux/* files/windows/* --verify-tag \
+                --title "Змейка ${GITHUB_REF_NAME#v}" --notes-file packaging/release.md ;;
+          esac

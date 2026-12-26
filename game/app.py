@@ -658,8 +658,5 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
 
 
 def main():
-    try:
-        os.makedirs(paths.DATA, exist_ok=True)
-    except OSError:
-        pass  # папка только для чтения: играем без сохранения
+    paths.prepare()
     SnakeGame().run()

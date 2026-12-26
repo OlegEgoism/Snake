@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Змейка
+Name[en]=Snake
+Comment=Игра для одного и для двоих, в том числе по сети
+Comment[en]=A game for one or two players, also online
+Exec=/opt/zmeika/zmeika
+Icon=zmeika
+Terminal=false
+Categories=Game;ArcadeGame;
+StartupWMClass=zmeika
