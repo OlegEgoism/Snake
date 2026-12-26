@@ -502,6 +502,7 @@ class GuestSession(Session):
         over = arena.time_left == 0
         if not over:
             arena.clock += dt
+            arena.run_gold()
             arena.advance(own, dt)
         while own.progress >= 1 and not over:
             if own.crashed or arena.reached_goal(own):
@@ -550,6 +551,9 @@ class GuestSession(Session):
         for _, cell, kind, _ in self.eaten:
             if kind == 'drop':
                 self.arena.poops[cell] = 1
+            elif kind == 'gold':
+                # Пока ответа нет, хозяин мог успеть передвинуть уже съеденное
+                self.arena.bonuses.pop(self.arena.gold, None)
             else:
                 for things in (self.arena.apples, self.arena.bonuses, self.arena.poops):
                     things.pop(cell, None)

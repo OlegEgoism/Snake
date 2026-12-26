@@ -18,6 +18,7 @@ from game.constants import (
 from game.core.arena import (
     COLS, DIRECTIONS, FPS, MINE_CUT, POINTS, POOP_FINE, ROWS, Arena, Rules,
 )
+from game.core.journey import LEVELS
 from game.core.records import NAME_LENGTH, NOTE_LENGTH, Records
 from game.graphics.art import SNAKES, Art
 from game.graphics.solid import solid
@@ -115,6 +116,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.snip_sound = pygame.mixer.Sound(paths.sound('snip.wav'))
         self.tail_sound = pygame.mixer.Sound(paths.sound('tail.wav'))
         self.bump_sound = pygame.mixer.Sound(paths.sound('bump.wav'))
+        self.gold_sound = pygame.mixer.Sound(paths.sound('gold.wav'))
         pygame.mixer.music.load(paths.sound('game.wav'))
         pygame.mixer.music.play(-1)
 
@@ -136,6 +138,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.records = Records(paths.RECORDS_FILE, f"{self.texts['player']} 1")
         self.table_player = None  # чьи рекорды показаны; None — всех
         self.typing = None  # что сейчас вводят с клавиатуры, см. open_entry
+        self.level = None  # уровень путешествия, если идёт он
 
         self.running = True
         self.time = 0.0
@@ -232,7 +235,9 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.countdown = 3 * step
 
     def restart(self):
-        if self.duel:
+        if self.level:
+            self.start_level(self.level, self.me.player)
+        elif self.duel:
             self.start_duel()
         else:
             self.start_game()
@@ -245,6 +250,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
                 self.open_net()
                 return
         self.finish_game()
+        self.leave_level()
         self.open('menu')
 
     def open_settings(self):
@@ -277,6 +283,56 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         else:
             self.focus_on_button(page)
 
+    # --- Путешествие ---
+
+    def open_journey(self, number=None):
+        """Карта уровней; выбран number или первый ещё не пройденный."""
+        self.finish_game()
+        self.leave_level()
+        self.settings_from = 'menu'
+        self.make_journey()
+        self.open('journey')
+        if number is None or not self.records.level_open(number):
+            number = next(
+                (level.number for level in LEVELS if not self.records.level_result(level.number)),
+                1,
+            )
+        self.focus = next(
+            i for i, widget in enumerate(self.screens['journey'])
+            if getattr(widget, 'level', None) is LEVELS[number - 1]
+        )
+
+    def close_journey(self):
+        self.open('menu')
+        self.focus_on_button('journey')
+
+    def start_level(self, level, player=None):
+        """player — кто играл до этого: на паузе могли выбрать другого."""
+        player = player or self.records.current
+        if not self.records.level_open(level.number, player):
+            self.bump_sound.play()
+            return
+        self.finish_game()
+        self.set_arena(level.arena(), (player,), level)
+        self.open('playing')
+
+    def leave_level(self):
+        if self.level:
+            self.reset_game()
+
+    def finish_level(self):
+        """Уровень закончен: считает звёзды и запоминает результат."""
+        seconds = self.arena.clock
+        self.stars = 0
+        if self.arena.reached_goal(self.me.worm):
+            self.stars = self.level.stars(seconds)
+            self.new_record = self.records.pass_level(
+                self.level.number, self.stars, seconds, self.me.player,
+            )
+            self.gold_sound.play()
+        self.make_game_over()
+        self.open('game_over')
+
     # --- Инструкция ---
 
     def open_help(self):
@@ -297,7 +353,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
     @property
     def duel(self):
         """Идёт ли сейчас матч, а не игра одного."""
-        return self.arena.rules is not None
+        return self.arena.rules is not None and self.level is None
 
     @property
     def duelists(self):
@@ -326,7 +382,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
 
     def set_duel_rule(self, name, option):
         self.duel_rules[name] = option
-        if name == 'speed' and not self.session:
+        if name == 'speed' and not self.session and not self.level:
             self.arena.set_pace(option)  # на паузе меняется сразу
         self.make_duel()
         self.make_net()
@@ -451,7 +507,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         for effect in (
             self.eat_sound, self.mine_sound, self.lemon_sound, self.drop_sound,
             self.splat_sound, self.pop_sound, self.snip_sound,
-            self.tail_sound, self.bump_sound,
+            self.tail_sound, self.bump_sound, self.gold_sound,
         ):
             effect.set_volume(sound)
         # Сигнал очка тише, чтобы не заглушать хруст и глоток
@@ -481,8 +537,15 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
 
     # --- Игровая логика ---
 
-    def set_arena(self, arena, players=(None,)):
+    def set_arena(self, arena, players=(None,), level=None):
+        if level is not self.level:
+            # У уровня своя картинка поля и стены
+            self.level = level
+            self.field = None
+            self.backgrounds.pop('game', None)
         self.arena = arena
+        self.stars = 0  # сколько звёзд получено за уровень
+        self.gold_view = None  # где нарисовано золотое яблоко: оно скользит между клетками
         self.riders = [
             Rider(worm, seat, player)
             for seat, (worm, player) in enumerate(zip(arena.worms, players))
@@ -507,13 +570,16 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
     def finish_game(self):
         """Записывает результат игры одного, если его ещё нет в таблице."""
         score = self.me.worm.score
-        if not self.duel and score and self.result is None:
+        if not self.duel and not self.level and score and self.result is None:
             # На паузе могли выбрать другого игрока, а очки набрал этот
             player = self.me.player
             self.new_record = score > self.records.best(player)
             self.result = self.records.add_game(score, player)
 
     def game_over(self):
+        if self.level:
+            self.finish_level()
+            return
         self.finish_game()
         if self.duel:
             winner = self.arena.winner
@@ -605,7 +671,11 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
             return
         self.point_sound.play()
         rider.score_flash = 0.35
-        if kind == 'banana':
+        if kind == 'gold':
+            self.gold_sound.play()
+            self.burst(cell, (self.colors.GOLD, self.colors.WHITE), 30)
+            self.labels.append([x, y, f"+{POINTS['gold']}", 1.2])
+        elif kind == 'banana':
             self.burst(cell, ((255, 220, 70), self.colors.WHITE), 18)
             self.labels.append([x, y, f"+{POINTS['banana']}", 0.9])
         else:
@@ -630,6 +700,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
                 [x, y - 5 * dt, text, left - dt] for x, y, text, left in self.labels if left > dt
             ]
         if self.state == 'playing':
+            self.follow_gold(dt)
             for rider in self.riders:
                 rider.hold(self.time)
         if self.session:
@@ -644,6 +715,20 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
             return
         for event in self.arena.update(dt):
             self.handle_arena_event(*event)
+
+    def follow_gold(self, dt):
+        """Золотое яблоко перескакивает по клеткам, а рисуем его плавно."""
+        cell = self.arena.gold
+        if cell is None:
+            self.gold_view = None
+            return
+        x, y = self.cell_center(cell)
+        if self.gold_view is None:
+            self.pop_sound.play()  # появилось
+            self.gold_view = [x, y]
+        step = min(1.0, dt * 18)
+        self.gold_view[0] += (x - self.gold_view[0]) * step
+        self.gold_view[1] += (y - self.gold_view[1]) * step
 
     # --- Главный цикл ---
 

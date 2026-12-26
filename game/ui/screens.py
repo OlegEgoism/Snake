@@ -5,11 +5,17 @@ import pygame
 
 from game.about import AUTHOR, VERSION
 from game.constants import CENTER, CRASH_PAUSE, DUEL_COUNTDOWN_STEP, FIELD_X, FIELD_Y, WIDTH
-from game.core.arena import BONUS_LIFE
+from game.core.arena import ITEM_LIFE
+from game.core.journey import LEVELS, STARS, WORLDS
 from game.core.records import show_time
 from game.graphics.art import CELL, ease
 from game.network.session import REACTION_TIME, REACTIONS, WAIT_LIMIT
 from game.settings import ARROW_KEYS
+
+
+
+def show_seconds(seconds):
+    return f'{int(seconds) // 60}:{int(seconds) % 60:02}'
 
 
 class Screens:
@@ -19,6 +25,8 @@ class Screens:
 
     def draw_board(self):
         self.window.blit(self.background('game'), (0, 0))
+        for gate in self.arena.gates:
+            self.draw_gate(gate)
         for cell, age in self.arena.apples.items():
             x, y = self.cell_center(cell)
             grow = ease(age / 0.2)
@@ -52,6 +60,13 @@ class Screens:
             self.text(text, 6, (255, 246, 196), x, y)
         self.draw_hud()
 
+    def draw_gate(self, gate):
+        """Перед закрытием шлюз мигает."""
+        left = gate.left(self.arena.clock)
+        shut = not left or left < gate.WARNING and left * 6 % 2 < 1
+        for x, y in gate.cells:
+            self.place(self.art.gate(shut), FIELD_X + x * CELL, FIELD_Y + y * CELL, 'topleft')
+
     def draw_poop(self, cell, owner):
         """Под какашкой — цвет змейки, которая её отложила: своя безвредна."""
         x, y = self.cell_center(cell)
@@ -77,13 +92,19 @@ class Screens:
         if left < 1 and left * 8 % 2 < 0.8:
             return
         x, y = self.cell_center(cell)
-        grow = ease((BONUS_LIFE[kind] - left) / 0.2)
+        if kind == 'gold' and self.gold_view:
+            x, y = self.gold_view
+            y -= abs(math.sin(self.time * 12)) * 0.8  # бежит вприпрыжку
+        grow = ease((ITEM_LIFE[kind] - left) / 0.2)
         percent = round((104 + 5 * math.sin(self.time * 6)) * grow / 2) * 2
         if percent > 0:
             self.place(self.art.shadow(3, 1, 0.5, 190), x, y + 2.2)
             self.place(self.art.bonus(kind, percent), x, y)
 
     def draw_hud(self):
+        if self.level:
+            self.draw_level_hud()
+            return
         if self.duel:
             self.draw_duel_hud()
             return
@@ -119,6 +140,27 @@ class Screens:
             stitch = self.art.stitch(self.colors.ACCENT if i < filled else self.colors.EMPTY)
             for row in (7, 8):
                 self.place(stitch, 50 + i, row, 'topleft')
+        self.draw_hud_buttons()
+
+    def draw_level_hud(self):
+        """Сколько яблок собрано, время и звёзды, которые ещё можно получить."""
+        worm, colors, level = self.me.worm, self.colors, self.level
+        self.place(self.art.apple(150), 9.5, 6.6)
+        color = colors.ACCENT if self.me.score_flash > 0 else colors.ON_CLOTH
+        score = self.art.sign(str(worm.score), color)
+        self.place(score, 16, 11, 'bottomleft')
+        x = 18 + score.get_width() / self.art.unit
+        self.text(f'/ {level.goal}', 5, colors.ON_CLOTH_SOFT, x, 8.4, 'midleft', 10)
+        if self.volume_time > 0:
+            label, value = self.shown_volume()
+            label, value = self.texts[label], f'{round(value * 100)}%'
+        else:
+            label, value = self.texts['level'].format(level.number), show_seconds(self.arena.clock)
+        self.text(label, 3.4, colors.ON_CLOTH_SOFT, 42, 3, 'topleft', max_width=24)
+        self.text(value, 5.6, colors.ON_CLOTH, 42, 6.6, 'topleft')
+        for i in range(STARS):
+            lit = i < level.stars(self.arena.clock)
+            self.place(self.art.star(62, lit), 57 + i * 4, 8.8)
         self.draw_hud_buttons()
 
     def draw_duel_hud(self):
@@ -318,7 +360,9 @@ class Screens:
 
     def draw_playing(self):
         self.draw_board()
-        if not self.duel and self.me.worm.heading is None:
+        if self.level and self.me.worm.heading is None:
+            self.draw_level_task()
+        elif not self.duel and self.me.worm.heading is None:
             self.patch(pygame.Rect(16, 91, 60, 42), 'key')
             self.text(
                 self.texts['choose_direction'], 5, self.colors.BUTTONS['key'][3],
@@ -349,6 +393,24 @@ class Screens:
                 self.sign((str(number),), self.colors.BUTTONS['blue'][3], top + 19, scale=2)
         if waiting:
             self.draw_absent()
+
+    def draw_level_task(self):
+        """Что нужно сделать на уровне. Карточка стоит вверху: змейка всегда внизу."""
+        level, ink = self.level, self.colors.BUTTONS['key'][3]
+        self.patch(pygame.Rect(14, 24, 64, 34), 'key')
+        self.text(self.texts['level'].format(level.number), 5.6, ink, CENTER, 29.5, max_width=58)
+        self.text(self.texts['level_goal'].format(level.goal), 4.4, ink, CENTER, 36, max_width=58)
+        for i, seconds in enumerate(level.times):
+            y = 43 + i * 5.6
+            for star in range(i + 2):
+                self.place(self.art.star(62), 30 + star * 4, y)
+            self.text(
+                self.texts['level_time'].format(seconds), 3.8, self.colors.ON_CARD_SOFT,
+                44, y, 'midleft', 30,
+            )
+        self.text(
+            self.texts['choose_direction'], 3.8, self.colors.CARD_ACCENT, CENTER, 54, max_width=58
+        )
 
     def draw_absent(self):
         """Соперник пропал или замолчал: сколько ещё его ждём."""
@@ -424,6 +486,10 @@ class Screens:
         fade = min(1.0, (self.state_time - CRASH_PAUSE) / 0.25)
         self.draw_backdrop(self.draw_board, fade)
         self.draw_card(14, 118, CRASH_PAUSE)
+        if self.level:
+            self.draw_level_result()
+            self.draw_widgets()
+            return
         if self.duel:
             self.draw_duel_result()
             self.draw_widgets()
@@ -450,6 +516,47 @@ class Screens:
             self.text(line, 3.6, self.colors.ON_CARD_SOFT, CENTER, 76.4, max_width=62)
             self.text(
                 self.result['note'], 3.8, self.colors.ON_CARD, CENTER, 80.8, max_width=62
+            )
+        self.draw_widgets()
+
+    def draw_level_result(self):
+        colors, texts, level = self.colors, self.texts, self.level
+        passed = self.stars > 0
+        self.sign(texts['sign_win' if passed else 'sign_lose'], colors.CARD_ACCENT, 36)
+        self.text(
+            texts['level'].format(level.number), 5, colors.ON_CARD, CENTER, 42, max_width=62
+        )
+        # Звёзды загораются по одной
+        shown = self.state_time - CRASH_PAUSE
+        for i in range(STARS):
+            lit = i < self.stars and shown > 0.35 + i * 0.3
+            size = 250 if i == 1 else 210
+            self.place(self.art.star(size, lit), CENTER + (i - 1) * 16, 54 - (i == 1) * 2)
+        if passed:
+            line = texts['level_took'].format(show_seconds(self.arena.clock))
+            best = self.records.level_result(level.number, self.me.player)[1]
+            note = texts['level_best'].format(show_seconds(best))
+            if self.new_record:
+                note = texts['level_record']
+            elif self.stars < STARS:
+                note = texts['level_next_star'].format(level.times[self.stars - 1])
+        else:
+            line = texts['level_got'].format(self.me.worm.score, level.goal)
+            note = texts['level_try']
+        self.text(line, 5, colors.ON_CARD, CENTER, 68, max_width=62)
+        self.text(note, 3.8, colors.ON_CARD_SOFT, CENTER, 75.5, max_width=62)
+
+    def draw_journey(self):
+        self.draw_settings_card('sign_journey')
+        total = f'{self.records.star_count()} / {len(LEVELS) * STARS}'
+        self.place(self.art.star(80), 37, 29.6)
+        self.text(
+            f'{total}  ·  {self.records.name()}', 4, self.colors.ON_CARD, 41, 29.6, 'midleft', 34
+        )
+        for world, (picture, _) in enumerate(WORLDS):
+            self.text(
+                self.texts[f'picture_{picture}'], 3.6, self.colors.CARD_ACCENT,
+                15, 35.4 + world * 19, 'midleft', 40,
             )
         self.draw_widgets()
 
@@ -597,6 +704,7 @@ class Screens:
             'net_menu': self.draw_net_menu,
             'players': self.draw_players,
             'records': self.draw_records,
+            'journey': self.draw_journey,
             'entry': self.draw_entry,
             'playing': self.draw_playing,
             'paused': self.draw_pause,

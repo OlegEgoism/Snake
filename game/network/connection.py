@@ -17,7 +17,7 @@ import threading
 import time
 import zlib
 
-PROTOCOL = 7  # меняется, когда версии игры перестают понимать друг друга
+PROTOCOL = 8  # меняется, когда версии игры перестают понимать друг друга
 FIRST_PORT, PORTS = 47600, 16
 MAX_LINE = 64 * 1024
 HELLO_TIMEOUT = 5.0

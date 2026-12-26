@@ -774,9 +774,12 @@ class Art:
     # --- Яблоко ---
 
     @cached
-    def apple(self, percent=100):
-        """Яблоко, смотанное из красной пряжи; percent — размер в процентах."""
+    def apple(self, percent=100, gold=False):
+        """Яблоко, смотанное из красной или золотой пряжи; percent — размер в процентах."""
         size = 5.4 * percent / 100
+        skin, dark, light = self.c.RED, self.c.RED_DARK, self.c.PINK
+        if gold:
+            skin, dark, light = (255, 206, 64), (176, 112, 16), (255, 250, 214)
 
         def paint(s, _):
             u = s.get_width() / 5.4
@@ -788,7 +791,7 @@ class Art:
             leaf = [at(*p) for p in ((2.9, 1.2), (3.4, 0.45), (4.6, 0.3), (4.0, 1.15))]
             pygame.draw.polygon(s, self.c.GREEN, leaf)
             pygame.draw.line(s, self.c.GREEN_DARK, at(2.95, 1.15), at(4.3, 0.5), round(u * 0.14))
-            for grow, color in ((0.18, self.c.RED_DARK), (0, self.c.RED)):
+            for grow, color in ((0.18, dark), (0, skin)):
                 for x in (1.95, 3.45):
                     pygame.draw.circle(s, color, at(x, 2.85), (1.45 + grow) * u)
                 pygame.draw.circle(s, color, at(2.7, 3.35), (1.62 + grow) * u)
@@ -798,10 +801,72 @@ class Art:
             )
             for points in strands:
                 line = [at(*p) for p in points]
-                pygame.draw.lines(s, self.c.RED_DARK, False, line, round(u * 0.16))
-            strand(s, self.c.PINK, at(1.3, 2.75), at(1.65, 2.15), u * 0.42)
+                pygame.draw.lines(s, dark, False, line, round(u * 0.16))
+            strand(s, light, at(1.3, 2.75), at(1.65, 2.15), u * 0.42)
 
-        return self.render(size, size, self.c.RED_DARK, paint)
+        return self.render(size, size, dark, paint)
+
+    # --- Путешествие ---
+
+    @cached
+    def star(self, percent=100, lit=True):
+        """Звезда за уровень; lit=False — ещё не получена."""
+        size = 6 * percent / 100
+        skin, edge = (self.c.GOLD, (176, 112, 16)) if lit else (self.c.CARD_EMPTY, self.c.EMPTY)
+
+        def paint(s, _):
+            u = s.get_width() / 6
+            for radius, color in ((2.95, edge), (2.3, skin)):
+                points = []
+                for i in range(10):
+                    r = radius * (1 if i % 2 == 0 else 0.5) * u
+                    angle = math.pi * (i / 5 - 0.5)
+                    points.append((3 * u + r * math.cos(angle), 3.15 * u + r * math.sin(angle)))
+                pygame.draw.polygon(s, color, points)
+
+        return self.render(size, size, edge, paint)
+
+    @cached
+    def lock(self, color):
+        def paint(s, u):
+            pygame.draw.circle(s, color, (2.5 * u, 2.1 * u), 1.5 * u, round(0.6 * u))
+            pygame.draw.rect(
+                s, color, (0.6 * u, 2.2 * u, 3.8 * u, 2.6 * u), border_radius=round(0.5 * u)
+            )
+
+        return self.render(5, 5, color, paint)
+
+    @cached
+    def wall(self):
+        """Камень на уровне путешествия."""
+        def paint(s, u):
+            whole = s.get_rect()
+            pygame.draw.rect(s, (52, 44, 58), whole)
+            stone = pygame.Rect(0.2 * u, 0.15 * u, 3.6 * u, 3.4 * u)
+            pygame.draw.rect(s, (150, 138, 146), stone, border_radius=round(0.7 * u))
+            pygame.draw.rect(
+                s, (184, 173, 178), (0.5 * u, 0.4 * u, 3 * u, 1.5 * u),
+                border_radius=round(0.6 * u),
+            )
+            strand(s, (112, 100, 112), (0.9 * u, 2.7 * u), (2.2 * u, 2.9 * u), 0.3 * u)
+
+        return self.render(CELL, CELL, (52, 44, 58), paint)
+
+    @cached
+    def gate(self, shut):
+        """Клетка шлюза: закрытая перегорожена, открытая только отмечена."""
+        color = self.c.BLUE
+
+        def paint(s, u):
+            if not shut:
+                for x, y in ((0, 0), (3, 0), (0, 3), (3, 3)):
+                    pygame.draw.rect(s, color, (x * u, y * u, u, u))
+                return
+            pygame.draw.rect(s, shade(color, -0.45), s.get_rect(), border_radius=round(0.5 * u))
+            for y in (1, 3):
+                strand(s, color, (0.7 * u, y * u), (3.3 * u, y * u), 1.1 * u)
+
+        return self.render(CELL, CELL, color, paint)
 
     # --- Реакции ---
 
@@ -860,7 +925,9 @@ class Art:
 
     @cached
     def bonus(self, kind, percent=100):
-        """Банан, мина, лимон, какашка или хвост; percent — размер в процентах."""
+        """Банан, мина, лимон, золотое яблоко, какашка или хвост; percent — размер в процентах."""
+        if kind == 'gold':
+            return self.apple(percent, True)
         size = 5.4 * percent / 100
         edge = {
             'banana': (150, 96, 20), 'mine': (24, 26, 38), 'lemon': (128, 128, 20),

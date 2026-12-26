@@ -27,7 +27,8 @@ To update, install the new version over the old one. Your records and settings a
   - style: Embroidery, Paper, Neon, Pixels;
   - background: No picture, Stadium, Meadow, Ocean, Desert, Space;
   - snake: Coral, Python, Cobra, Candy, Skeleton, Rainbow.
-- **Bonuses**: a banana, a mine and a lemon, plus poops and tail theft in matches. Each can be turned off.
+- **Journey**: 20 levels in four worlds, with walls and gates that open and close. Collect the required apples; you get up to three stars, depending on your time. Each level opens after the previous one, every player has their own stars, and levels do not count towards the Top 10.
+- **Bonuses**: a banana, a mine, a lemon and a golden apple, plus poops and tail theft in matches. Each can be turned off.
 - **Illustrated guide**: “How to play” in the main menu, six pages.
 - **Speed** (Settings → Speed): five levels, from 1 to 5. Apples speed the snake up gradually, by no more than 1.6 times. Online, the choice of the player who created the game applies.
 - **Volume** of music and sounds is set separately. Hitting a wall, touching a tail, apples and bonuses all sound different.
@@ -47,6 +48,7 @@ They appear on the field every few seconds, in addition to apples.
 | Banana | +3 apples: both score and length | 3 seconds |
 | Mine | makes the snake 3 cells shorter, the score stays | 10 seconds |
 | Lemon | slows the snake down for 5 seconds | 8 seconds |
+| Golden apple | +5 apples, but it runs away: boost to catch it. Appears about once a minute | 14 seconds |
 
 A bonus blinks before it disappears. Turn bonuses on and off in Settings → Bonuses; changes apply from the next game. Online, the choice of the player who created the game applies.
 
@@ -77,6 +79,7 @@ The rules are the same as for two players on one computer. In addition:
 - keys `1`–`4` show the rival a reaction: laughter, surprise, tears or a heart;
 - you can drop a poop with either player's key, `E` or `Enter` by default;
 - a tail theft is decided by what the thief saw on their own screen;
+- the golden apple does not run away but follows a route of its own, the same for both players, so network delay gives nobody an advantage;
 - the win tally lasts until one of the players leaves and is not saved to the records.
 
 **At home.** If both computers are on the same home network, there is nothing to set up. The key has 12 characters. If the firewall asks, allow the game to use the network: it uses TCP ports 47600–47615.
@@ -127,7 +130,7 @@ game/
   translations.py     texts in six languages
   about.py            version and author
   check.py            self-check of a packaged game
-  core/               rules: field and snakes (arena.py), players and records (records.py)
+  core/               rules: field and snakes (arena.py), levels (journey.py), players and records (records.py)
   network/            home network (connection.py), server (relay.py), match (session.py, play.py)
   graphics/           drawing (art.py), styles (styles.py), backgrounds (pictures.py)
   ui/                 buttons, screens and their drawing, mouse and keyboard
@@ -137,14 +140,14 @@ docs/                 screenshots for this README
 packaging/            builds for Windows, Mac and Linux
 ```
 
-To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.0.3`, to GitHub. The game is then built, checked and published on the releases page automatically.
+To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.1.0`, to GitHub. The game is then built, checked and published on the releases page automatically.
 
 ```bash
-git tag v1.0.3
+git tag v1.1.0
 ```
 
 ```bash
-git push origin v1.0.3
+git push origin v1.1.0
 ```
 
 To extend the game:
@@ -152,7 +155,8 @@ To extend the game:
 - a language: add it to `LANGUAGES` and `TEXTS` in `translations.py`;
 - a style: add a class to `ARTS` in `graphics/styles.py`;
 - a background: add a function to `PAINTERS` in `graphics/pictures.py`;
-- a snake: add its colours to `SNAKES` in `graphics/art.py`.
+- a snake: add its colours to `SNAKES` in `graphics/art.py`;
+- a Journey level: change or replace one in `WORLDS` in `core/journey.py`.
 
 New styles, backgrounds and snakes also need a name in `translations.py`.
 
@@ -187,7 +191,8 @@ The game version is shown at the bottom of the main menu.
   - стиль: вышивка, бумага, неон, пиксели;
   - фон поля: без картинки, стадион, луг, море, пустыня, космос;
   - змейка: коралловая, питон, кобра, карамель, скелет, радуга.
-- **Бонусы**: банан, мина и лимон, а в матчах ещё какашки и кража хвоста. Каждый можно выключить.
+- **Путешествие**: 20 уровней в четырёх мирах, со стенами и шлюзами, которые открываются и закрываются. Соберите нужное число яблок; за скорость дают до трёх звёзд. Уровень открывается после предыдущего, звёзды у каждого игрока свои, в Топ-10 уровни не входят.
+- **Бонусы**: банан, мина, лимон и золотое яблоко, а в матчах ещё какашки и кража хвоста. Каждый можно выключить.
 - **Инструкция с картинками**: «Как играть» в главном меню, шесть страниц.
 - **Скорость** (Настройки → Скорость): пять уровней, от 1 до 5. От яблок змейка разгоняется плавно, не больше чем в 1,6 раза. По сети действует выбор того, кто создал игру.
 - **Громкость** музыки и звуков настраивается отдельно. Удар о стену, касание хвоста, яблоки и бонусы звучат по-разному.
@@ -207,6 +212,7 @@ The game version is shown at the bottom of the main menu.
 | Банан | +3 яблока: и очки, и длина | 3 секунды |
 | Мина | укорачивает змейку на 3 клетки, очки остаются | 10 секунд |
 | Лимон | замедляет змейку на 5 секунд | 8 секунд |
+| Золотое яблоко | +5 яблок, но убегает: догоняйте с ускорением. Появляется примерно раз в минуту | 14 секунд |
 
 Перед исчезновением бонус мигает. Включить и выключить их можно в Настройки → Бонусы, изменения действуют со следующей игры. По сети действует выбор того, кто создал игру.
 
@@ -237,6 +243,7 @@ The game version is shown at the bottom of the main menu.
 - клавиши `1`–`4` показывают сопернику реакцию: смех, удивление, слёзы или сердце;
 - какашку можно отложить клавишей любого из двух игроков, по умолчанию `E` и `Enter`;
 - кражу хвоста решает то, что видел на своём экране вор;
+- золотое яблоко не убегает, а бежит своим путём, одинаковым у обоих, поэтому задержка связи никому не помогает;
 - счёт побед ведётся, пока оба не вышли из игры, и в рекорды не попадает.
 
 **Дома.** Если компьютеры в одной домашней сети, настраивать ничего не нужно. Ключ из 12 знаков. Если брандмауэр спросит разрешение, разрешите игре доступ к сети: она использует порты TCP 47600–47615.
@@ -287,7 +294,7 @@ game/
   translations.py     тексты на шести языках
   about.py            версия и автор
   check.py            самопроверка собранной игры
-  core/               правила: поле и змейки (arena.py), игроки и рекорды (records.py)
+  core/               правила: поле и змейки (arena.py), уровни (journey.py), игроки и рекорды (records.py)
   network/            домашняя сеть (connection.py), сервер (relay.py), матч (session.py, play.py)
   graphics/           рисование (art.py), стили (styles.py), картинки поля (pictures.py)
   ui/                 кнопки, состав экранов, их рисование, мышь и клавиатура
@@ -297,14 +304,14 @@ docs/                 скриншоты для README
 packaging/            сборка для Windows, Mac и Linux
 ```
 
-Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.0.3`: игра соберётся, проверится и появится на странице загрузки сама.
+Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.1.0`: игра соберётся, проверится и появится на странице загрузки сама.
 
 ```bash
-git tag v1.0.3
+git tag v1.1.0
 ```
 
 ```bash
-git push origin v1.0.3
+git push origin v1.1.0
 ```
 
 Как дополнить игру:
@@ -312,7 +319,8 @@ git push origin v1.0.3
 - язык — допишите его в `LANGUAGES` и `TEXTS` в `translations.py`;
 - стиль — добавьте класс в `ARTS` в `graphics/styles.py`;
 - картинку поля — добавьте функцию в `PAINTERS` в `graphics/pictures.py`;
-- змейку — добавьте раскраску в `SNAKES` в `graphics/art.py`.
+- змейку — добавьте раскраску в `SNAKES` в `graphics/art.py`;
+- уровень путешествия — измените или замените его в `WORLDS` в `core/journey.py`.
 
 Для новых стилей, картинок и змеек нужно ещё название в `translations.py`.
 

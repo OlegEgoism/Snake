@@ -144,12 +144,15 @@ class Drawing:
                 frame = frame_pattern(COLS * CELL, ROWS * CELL, art.c)
                 put(art.embroider(frame), 2, FIELD_Y - 4)
                 put(self.field_image(), FIELD_X, FIELD_Y)
+                for x, y in self.level.walls if self.level else ():
+                    put(self.art.wall(), FIELD_X + x * CELL, FIELD_Y + y * CELL)
             self.backgrounds[name] = surface
         return self.backgrounds[name]
 
     def field_image(self):
         if self.field is None:
-            image = picture_image(self.look['picture'])
+            picture = self.level.picture if self.level else self.look['picture']
+            image = picture_image(picture)
             self.field = self.art.field(COLS, ROWS, image)
         return self.field
 

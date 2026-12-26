@@ -2,6 +2,7 @@
 import pygame
 
 from game.constants import CENTER, VOLUME_STEP
+from game.core.journey import LEVELS, STARS, WORLDS
 from game.core.records import show_time
 from game.settings import CONTROLS, DUEL_OPTIONS, LOOKS
 from game.translations import LANGUAGES
@@ -264,6 +265,36 @@ class TextButton(Button):
         game.patch_text(self.rect, style, self.get_text(), 5.6, 6)
 
 
+class LevelButton(Button):
+    """Уровень на карте путешествия: номер и полученные звёзды."""
+
+    def __init__(self, rect, level, action):
+        super().__init__(rect, '', action)
+        self.level = level
+
+    def adjust(self, game, step):
+        """Уровни идут столбцами, влево и вправо — тот же мир."""
+        index = game.focus + step * len(WORLDS)
+        if 0 <= index < len(LEVELS):
+            game.focus = index
+
+    def draw(self, game, focused):
+        rect, number = self.rect, self.level.number
+        opened, result = game.records.level_open(number), game.records.level_result(number)
+        style = 'gold' if opened and not result else 'blue' if opened else 'key'
+        game.patch(rect, style, focused)
+        x, y = rect.x + rect.width / 2, rect.y
+        if focused:
+            game.place(game.art.apple(64), rect.x + 0.4, y + 0.6)
+        if not opened:
+            game.place(game.art.lock(game.colors.BUTTONS[style][1]), x, y + 5.4)
+            return
+        game.text(str(number), 5.4, game.colors.BUTTONS[style][3], x, y + 4)
+        for i in range(STARS):
+            lit = bool(result) and i < result[0]
+            game.place(game.art.star(48, lit), x + (i - 1) * 3, y + 8.6)
+
+
 class BonusSwitch:
     """Строка бонуса: рисунок, что он делает и выключатель."""
 
@@ -281,18 +312,18 @@ class BonusSwitch:
     def draw(self, game, focused):
         rect, on = self.rect, self.kind in game.bonuses
         middle = rect.y + rect.height / 2
-        game.place(game.art.bonus(self.kind, 150), rect.x + 5, middle)
+        game.place(game.art.bonus(self.kind, 140), rect.x + 5, middle)
         if focused:
             game.pointer(rect.x - 3, middle)
         game.text(
-            game.texts[self.kind], 5, game.colors.ON_CARD, rect.x + 11, rect.y + 4.6, 'midleft',
+            game.texts[self.kind], 5, game.colors.ON_CARD, rect.x + 11, rect.y + 4.4, 'midleft',
             max_width=28,
         )
         game.text(
             game.texts[f'{self.kind}_about'], 3.2, game.colors.ON_CARD_SOFT, rect.x + 11,
-            rect.y + 12, 'midleft', max_width=47,
+            rect.y + 10.4, 'midleft', max_width=47,
         )
-        switch = pygame.Rect(rect.right - 17, rect.y + 1, 17, 8)
+        switch = pygame.Rect(rect.right - 17, rect.y + 0.5, 17, 8)
         style = 'gold' if on else 'blue'
         game.patch(switch, style, focused, plain=True)
         game.patch_text(switch, style, game.texts['on' if on else 'off'], 4.2, 2)

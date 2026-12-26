@@ -1,9 +1,10 @@
 """Состав экранов: какие кнопки где стоят."""
+from game.core.journey import LEVELS, LEVELS_IN_WORLD, WORLDS
 from game.core.records import MAX_PLAYERS
 from game.settings import BONUSES, CONTROLS, VOLUMES
 from game.ui.widgets import (
-    BonusSwitch, Button, ChoicePicker, KeyButton, LanguagePicker, LookPicker, RecordRow, TextButton,
-    VolumeSlider,
+    BonusSwitch, Button, ChoicePicker, KeyButton, LanguagePicker, LevelButton, LookPicker, RecordRow,
+    TextButton, VolumeSlider,
 )
 
 
@@ -26,8 +27,9 @@ class Menus:
         return {
             'menu': [
                 Button((20, 85, 52, 8), 'play', self.start_game, 'gold'),
-                Button((20, 95, 52, 8), 'duel', self.open_duel),
-                Button((20, 105, 52, 8), 'net', self.open_net),
+                Button((20, 95, 52, 8), 'journey', self.open_journey),
+                Button((20, 105, 25, 8), 'duel', self.open_duel),
+                Button((47, 105, 25, 8), 'net', self.open_net),
                 Button((20, 115, 25, 8), 'top', self.open_records),
                 Button((47, 115, 25, 8), 'settings', self.open_settings),
                 Button((20, 125, 25, 8), 'help', self.open_help),
@@ -67,7 +69,7 @@ class Menus:
                 Button((20, 119, 52, 9), 'back', self.close_settings, 'gold'),
             ],
             'bonuses': [
-                BonusSwitch((17, 27 + i * 15, 58, 14), kind) for i, kind in enumerate(BONUSES)
+                BonusSwitch((17, 27 + i * 13, 58, 12), kind) for i, kind in enumerate(BONUSES)
             ] + [Button((20, 111, 52, 10), 'back', self.close_page, 'gold')],
             'controls': [
                 KeyButton(
@@ -90,6 +92,7 @@ class Menus:
             ],
             'players': [],
             'records': [],
+            'journey': [],
             'entry': [
                 Button((20, 80, 52, 10), 'done', self.finish_entry, 'gold'),
                 Button((20, 92, 52, 10), 'cancel', self.close_entry),
@@ -212,7 +215,27 @@ class Menus:
         rows.append(Button((20, 117, 52, 9), 'back', self.close_page, 'gold'))
         self.screens['records'] = rows
 
+    def make_journey(self):
+        # Столбцами, чтобы стрелки вверх и вниз вели в соседний мир
+        self.screens['journey'] = [
+            LevelButton(
+                (15 + place * 13, 38 + world * 19, 10, 12), levels[place],
+                lambda level=levels[place]: self.start_level(level),
+            )
+            for place in range(LEVELS_IN_WORLD) for world, (_, levels) in enumerate(WORLDS)
+        ] + [Button((20, 114, 52, 10), 'back', self.close_journey, 'gold')]
+
     def make_game_over(self):
+        if self.level:
+            number, player = self.level.number, self.me.player
+            rows = [('again', self.restart), ('to_levels', lambda: self.open_journey(number))]
+            if self.stars and number < len(LEVELS):
+                rows.insert(0, ('next_level', lambda: self.start_level(LEVELS[number], player)))
+            self.screens['game_over'] = [
+                Button((20, 85 + i * 12, 52, 10), label, action, 'blue' if i else 'gold')
+                for i, (label, action) in enumerate(rows)
+            ]
+            return
         if self.session:
             session = self.session
             rows = [Button((20, 109, 52, 10), 'net_leave', self.go_to_menu)]

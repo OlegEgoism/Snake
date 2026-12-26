@@ -5,6 +5,7 @@
 каждого из двоих, а главная — у того, кто создал игру.
 """
 import random
+from functools import lru_cache
 
 COLS, ROWS = 20, 30
 FPS = 60
@@ -20,13 +21,23 @@ HISTORY = 14
 # Бонусы: сколько секунд лежат на поле
 BONUS_LIFE = {'banana': 3.0, 'mine': 10.0, 'lemon': 8.0}
 # Всё, что можно выключить в настройках
-BONUSES = (*BONUS_LIFE, 'poop', 'tail')
-POINTS = {'apple': 1, 'banana': 3, 'tail': 1}  # на сколько змейка вырастет и сколько даст очков
+BONUSES = (*BONUS_LIFE, 'gold', 'poop', 'tail')
+POINTS = {'apple': 1, 'banana': 3, 'gold': 5, 'tail': 1}  # на сколько змейка вырастет и сколько даст очков
 MINE_CUT = 3  # на сколько клеток укорачивает мина
 LEMON_TIME = 5.0  # сколько секунд змейка ползёт медленнее
 LEMON_SLOWDOWN = 1.7
 BONUS_PAUSE = (4.0, 8.0)  # секунд между появлением бонусов
 MAX_BONUSES = 2
+# Золотое яблоко убегает от змеек
+GOLD_LIFE = 14.0
+GOLD_FIRST, GOLD_PAUSE = (20.0, 35.0), (50.0, 70.0)  # когда появляется
+GOLD_SIGHT = 7  # с какого расстояния замечает змейку, в клетках
+GOLD_PACE = 2.1  # во сколько раз быстрее змейки без ускорения
+# По сети оно не убегает, а бежит своим путём: обе игры знают этот путь заранее,
+# поэтому задержка связи никому не помогает
+GOLD_RUN = 1.6  # во сколько раз быстрее змейки
+GOLD_SLACK = 0.1  # на столько секунд могут разойтись часы
+ITEM_LIFE = {**BONUS_LIFE, 'gold': GOLD_LIFE}  # всё, что лежит на поле не вечно
 LATE = 1.5  # столько исчезнувший бонус ещё засчитывается игроку по сети
 THEFT_PAUSE = 1.5  # столько секунд после кражи хвост нельзя украсть снова
 TOUCH_PAUSE = 1.0  # и столько молчим, если змейка так и ползёт по чужому хвосту
@@ -97,6 +108,11 @@ class Worm:
     def tail(self):
         """Кончик хвоста. Путь чужой змейки по сети может ненадолго отстать от длины."""
         return self.trail[-min(self.length, len(self.trail))]
+
+    @property
+    def body(self):
+        """Клетки, в которые нельзя врезаться. Ту, с которой уходит хвост, не считаем."""
+        return self.trail[1 - self.length:] if self.length > 1 else []
 
     @property
     def cells(self):
@@ -174,7 +190,7 @@ class Worm:
         self.update_speed()
         self.growing = False
 
-    def move(self):
+    def move(self, blocked=()):
         """Делает шаг. Возвращает False, если впереди стена или своё тело."""
         if self.turns:
             first_move = self.direction is None
@@ -185,9 +201,7 @@ class Worm:
         x, y = self.head
         cell = (x + self.direction[0], y + self.direction[1])
         inside = 0 <= cell[0] < COLS and 0 <= cell[1] < ROWS
-        # Клетка, с которой сейчас уходит хвост, уже свободна
-        body = self.trail[1 - self.length:] if self.length > 1 else []
-        if not inside or cell in body:
+        if not inside or cell in blocked or cell in self.body:
             return False
         self.trail = (self.trail + [cell])[-(self.length + HISTORY):]
         return True
@@ -196,8 +210,7 @@ class Worm:
     def obstacle(self):
         """Во что врезалась змейка: в стену или в себя."""
         (x, y), (dx, dy) = self.head, self.direction or (0, 0)
-        inside = 0 <= x + dx < COLS and 0 <= y + dy < ROWS
-        return 'body' if inside else 'wall'
+        return 'body' if (x + dx, y + dy) in self.body else 'wall'
 
     # --- Змейка другого компьютера ---
 
@@ -270,6 +283,39 @@ class Rules:
         self.goal = goal
 
 
+@lru_cache(4)
+def gold_route(seed, start):
+    """Путь золотого яблока по сети; одинаковый на обоих компьютерах."""
+    rng, ways = random.Random(seed), list(DIRECTIONS.values())
+    (x, y), way, route = start, None, [start]
+    while len(route) < 200:
+        # Бежит прямо, иногда сворачивает, назад не поворачивает
+        options = [
+            (dx, dy) for dx, dy in ways
+            if 0 <= x + dx < COLS and 0 <= y + dy < ROWS and (way is None or (-dx, -dy) != way)
+        ]
+        if way not in options or rng.random() < 0.22:
+            way = options[int(rng.random() * len(options))]
+        x, y = x + way[0], y + way[1]
+        route.append((x, y))
+    return route
+
+
+class Gate:
+    """Шлюз на уровне путешествия: по часам игры то открыт, то закрыт."""
+
+    WARNING = 0.9  # за сколько секунд до закрытия начинает мигать
+
+    def __init__(self, cells, period, opened, shift=0.0):
+        """Из каждых period секунд открыт первые opened; shift сдвигает начало."""
+        self.cells = cells
+        self.period, self.opened, self.shift = period, opened, shift
+
+    def left(self, clock):
+        """Сколько секунд ещё открыт; 0 — закрыт."""
+        return max(0.0, self.opened - (clock + self.shift) % self.period)
+
+
 class Arena:
     """Игра одного (rules нет) или матч нескольких змеек.
 
@@ -280,7 +326,7 @@ class Arena:
 
     def __init__(
         self, starts, apples=1, rules=None, first_rows=ROWS, rng=random, bonuses=(),
-        pace=NORMAL_PACE,
+        pace=NORMAL_PACE, walls=(), gates=(),
     ):
         self.rng = rng
         self.rules = rules
@@ -289,6 +335,12 @@ class Arena:
         self.gone = {}  # только что исчезнувшие бонусы, в том же виде
         self.next_bonus = rng.uniform(*BONUS_PAUSE)
         self.poops = {}  # клетка: номер змейки, которая её отложила
+        self.next_gold = rng.uniform(*GOLD_FIRST)
+        self.gold_wait = 0.0  # когда золотое яблоко сделает следующий шаг
+        self.gold_run = None  # путь по сети: [число для gold_route, x, y, когда появилось]
+        self.walls = frozenset(walls)
+        self.gates = tuple(gates)
+        self.closed = self.walls | {cell for gate in self.gates for cell in gate.cells}
         # Часы матча идут, только пока змейки ползут. У каждого компьютера они
         # свои, и по ним видно, кто на самом деле раньше дополз до яблока.
         self.clock = 0.0
@@ -316,13 +368,29 @@ class Arena:
             worm.pace = pace
             worm.update_speed()
 
+    def blocked(self):
+        """Клетки, в которые сейчас нельзя: стены и закрытые шлюзы."""
+        shut = [gate for gate in self.gates if not gate.left(self.clock)]
+        return self.walls.union(*(gate.cells for gate in shut)) if shut else self.walls
+
+    def dead_end(self, cell):
+        """Тупик: длинной змейке оттуда не выбраться."""
+        x, y = cell
+        ways = [
+            (x + dx, y + dy) for dx, dy in DIRECTIONS.values()
+            if 0 <= x + dx < COLS and 0 <= y + dy < ROWS
+        ]
+        return sum(way not in self.closed for way in ways) < 2
+
     def spawn_apple(self, rows=ROWS):
         free = self.free_cells(rows)
+        if self.closed:
+            free = [cell for cell in free if not self.dead_end(cell)]
         if free:
             self.apples[self.rng.choice(free)] = 0.0
 
     def free_cells(self, rows=ROWS):
-        busy = {*self.apples, *self.bonuses, *self.gone, *self.poops}
+        busy = {*self.apples, *self.bonuses, *self.gone, *self.poops, *self.closed}
         busy.update(*(worm.cells for worm in self.worms))
         return [(x, y) for x in range(COLS) for y in range(rows) if (x, y) not in busy]
 
@@ -356,6 +424,91 @@ class Arena:
             self.next_bonus = self.rng.uniform(*BONUS_PAUSE)
             if len(self.bonuses) < MAX_BONUSES:
                 self.spawn_bonus()
+        if 'gold' in self.kinds:
+            self.update_gold(dt)
+
+    # --- Золотое яблоко ---
+
+    @property
+    def gold(self):
+        """Клетка, где оно сейчас, или None."""
+        return next((cell for cell, (kind, _) in self.bonuses.items() if kind == 'gold'), None)
+
+    def update_gold(self, dt):
+        cell = self.gold
+        if cell is None:
+            self.next_gold -= dt
+            if self.next_gold <= 0:
+                self.next_gold = self.rng.uniform(*GOLD_PAUSE)
+                far = [c for c in self.free_cells() if self.danger(c) > GOLD_SIGHT]
+                if far:
+                    cell = self.rng.choice(far)
+                    self.bonuses[cell] = ['gold', GOLD_LIFE]
+                    if self.careful:
+                        self.gold_run = [self.rng.randrange(2 ** 31), *cell, self.clock]
+            return
+        if self.gold_run:
+            self.run_gold()
+            return
+        self.gold_wait -= dt
+        if self.gold_wait > 0:
+            return
+        self.gold_wait = 1 / (GOLD_PACE * PACES[self.pace])
+        if self.danger(cell) > GOLD_SIGHT:
+            return
+        free = set(self.free_cells())
+        x, y = cell
+        ways = [(x + dx, y + dy) for dx, dy in DIRECTIONS.values() if (x + dx, y + dy) in free]
+        if ways:
+            # Подальше от змеек, но не в угол: оттуда не убежать
+            best = max(ways, key=lambda way: self.danger(way) + 0.4 * self.freedom(way, free))
+            self.bonuses[best] = self.bonuses.pop(cell)
+
+    def danger(self, cell):
+        """Сколько клеток до ближайшей головы."""
+        heads = [worm.head for worm in self.worms]
+        return min(abs(cell[0] - x) + abs(cell[1] - y) for x, y in heads)
+
+    @staticmethod
+    def freedom(cell, free):
+        x, y = cell
+        return sum(
+            (x + dx * n, y + dy * n) in free for dx, dy in DIRECTIONS.values() for n in (1, 2)
+        )
+
+    def run_gold(self):
+        """По сети: ставит яблоко туда, где оно должно быть по нашим часам."""
+        cell = self.gold
+        if self.gold_run and cell is not None:
+            place = self.gold_place(self.clock)
+            if place != cell:
+                self.bonuses[place] = self.bonuses.pop(cell)
+
+    def gold_place(self, clock):
+        seed, x, y, born = self.gold_run
+        route = gold_route(seed, (x, y))
+        steps = int(max(0.0, clock - born) * GOLD_RUN * PACES[self.pace])
+        return route[min(steps, len(route) - 1)]
+
+    def grant_gold(self, cell, moment):
+        """Гость поймал золотое яблоко. Путь у обоих один, сверяем только время."""
+        near = (moment - GOLD_SLACK, moment, moment + GOLD_SLACK)
+        if not self.gold_run or cell not in [self.gold_place(clock) for clock in near]:
+            return False
+        for things in (self.bonuses, self.gone):
+            for place, (kind, _) in things.items():
+                if kind == 'gold':
+                    del things[place]
+                    return True
+        for place, (kind, when) in self.log.items():
+            if kind == 'gold' and moment < when and when >= self.gold_run[3]:
+                del self.log[place]
+                self.worms[0].forfeit(POINTS['gold'])
+                self.reconsider_verdict()
+                return True
+        return False
+
+    # --- Ход игры ---
 
     def start(self):
         """Матч начинается одновременно: кто не выбрал направление, ползёт вверх."""
@@ -480,7 +633,7 @@ class Arena:
                 # Игра окончена на этой клетке, дальше змейка не ползёт
                 worm.progress = 1.0
                 return
-        if worm.move():
+        if worm.move(self.blocked()):
             events.append(('move', worm))
         else:
             worm.crashed, worm.growing, worm.progress = True, False, 1.0
@@ -565,7 +718,7 @@ class Arena:
             'apples': list(self.apples),
             'bonuses': [[*cell, *bonus] for cell, bonus in self.bonuses.items()],
             'poops': [[*cell, owner] for cell, owner in self.poops.items()],
-            'kinds': self.kinds, 'pace': self.pace, 'clock': self.clock, 'time_left': self.time_left,
+            'gold_run': self.gold_run, 'kinds': self.kinds, 'pace': self.pace, 'clock': self.clock, 'time_left': self.time_left,
             'finished': self.finished, 'reason': self.reason, 'winner': self.winner,
         }
 
@@ -587,9 +740,16 @@ class Arena:
         self.apples = {cell: self.apples.get(cell, 0.0) for cell in cells}
         self.bonuses = {}
         for x, y, kind, left in data['bonuses'][:10]:
-            if kind not in BONUS_LIFE:
+            if kind not in ITEM_LIFE:
                 raise ValueError('неизвестный бонус')
             self.bonuses[read_cells([(x, y)])[0]] = [kind, read_number(left, 0, 60)]
+        self.gold_run = None
+        if data['gold_run'] is not None:
+            seed, x, y, born = data['gold_run']
+            cell = read_cells([(x, y)])[0]
+            self.gold_run = [
+                int(read_number(seed, 0, 2 ** 31)), *cell, read_number(born, 0, 10 ** 6),
+            ]
         self.poops = {}
         for x, y, owner in data['poops'][:COLS * ROWS]:
             if owner not in (0, 1):
@@ -608,6 +768,7 @@ class Arena:
             extra = min(self.leads)
             self.clock -= extra
             self.leads = [lead - extra for lead in self.leads]
+        self.run_gold()
         if self.rules.mode == 'time':
             # Конец матча считаем по тем же часам, иначе он прыгал бы вместе с сетью
             left = read_number(data['time_left'], 0, 3600)
@@ -641,7 +802,10 @@ class Arena:
             del self.poops[cell]
             worm.fine()
             return True
-        if kind == 'apple' and self.apples.pop(cell, None) is not None:
+        if kind == 'gold':
+            if not self.grant_gold(cell, moment):
+                return False
+        elif kind == 'apple' and self.apples.pop(cell, None) is not None:
             self.spawn_apple()
         elif self.bonuses.get(cell, (None,))[0] == kind:
             del self.bonuses[cell]

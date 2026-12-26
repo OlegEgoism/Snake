@@ -4,7 +4,7 @@ import math
 import pygame
 
 from game.constants import CENTER
-from game.core.arena import BONUS_LIFE
+from game.core.arena import ITEM_LIFE
 from game.graphics.art import CELL, SNAKES
 from game.graphics.styles import ARTS
 from game.network.session import REACTIONS
@@ -107,13 +107,13 @@ class Help:
                 self.place(self.art.icon('right', self.colors.CARD_ACCENT), x, PICTURE_TOP + 28.5)
 
     def draw_help_bonuses(self):
-        for i, kind in enumerate(BONUS_LIFE):
-            y = PICTURE_TOP + 5 + i * 12
-            size = 170 + round(4 * math.sin(self.time * 4 + i)) * 2
+        for i, kind in enumerate(ITEM_LIFE):
+            y = PICTURE_TOP + 1.5 + i * 9.2
+            size = 145 + round(4 * math.sin(self.time * 4 + i)) * 2
             self.place(self.art.bonus(kind, size), 22, y)
-            self.text(self.texts[kind], 5, self.colors.ON_CARD, 30, y - 2.4, 'midleft', 44)
+            self.text(self.texts[kind], 4.6, self.colors.ON_CARD, 30, y - 2, 'midleft', 44)
             self.text(
-                self.texts[f'{kind}_about'], 3.6, self.colors.ON_CARD_SOFT, 30, y + 2.8,
+                self.texts[f'{kind}_about'], 3.4, self.colors.ON_CARD_SOFT, 30, y + 2.4,
                 'midleft', 48,
             )
 

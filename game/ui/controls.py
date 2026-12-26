@@ -382,6 +382,10 @@ class Controls:
             self.toggle_pause()
         elif self.state == 'help':
             self.close_help()
+        elif self.state == 'journey':
+            self.close_journey()
+        elif self.state == 'game_over' and self.level:
+            self.open_journey(self.level.number)
         elif self.state in ('game_over', 'net', 'lobby'):
             self.go_to_menu()
 
