@@ -434,6 +434,10 @@ class Arena:
     def spawn_bonus(self):
         kind = self.rng.choice([kind for kind in self.kinds if kind in BONUS_LIFE])
         free = self.free_cells()
+        if self.gold_run and self.gold is not None:
+            seed, x, y, _ = self.gold_run
+            route = set(gold_route(seed, (x, y)))
+            free = [cell for cell in free if cell not in route]
         heads = [worm.head for worm in self.worms]
 
         def far(cell, head):
@@ -480,9 +484,13 @@ class Arena:
                 far = [c for c in self.free_cells() if self.danger(c) > GOLD_SIGHT]
                 if far:
                     cell = self.rng.choice(far)
-                    self.bonuses[cell] = ['gold', GOLD_LIFE]
                     if self.careful:
-                        self.gold_run = [self.rng.randrange(2 ** 31), *cell, self.clock]
+                        for _ in range(50):  # путь не должен задеть лежащие бонусы
+                            seed = self.rng.randrange(2 ** 31)
+                            if self.bonuses.keys().isdisjoint(gold_route(seed, cell)):
+                                break
+                        self.gold_run = [seed, *cell, self.clock]
+                    self.bonuses[cell] = ['gold', GOLD_LIFE]
             return
         if self.gold_run:
             self.run_gold()

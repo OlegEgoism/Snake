@@ -15,7 +15,7 @@ import secrets
 import threading
 import time
 
-VERSION = 2  # должна совпадать с PROTOCOL в игре
+VERSION = 2  # должна совпадать с SERVER_VERSION в game/network/relay.py
 ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 CODE_LENGTH = 8
 MAX_ROOMS = 200

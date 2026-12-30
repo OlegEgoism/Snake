@@ -2,7 +2,7 @@
 import pygame
 
 from game.constants import CENTER, VOLUME_STEP
-from game.core.journey import PAGE, STARS, WORLDS_ON_PAGE
+from game.core.journey import LEVELS_IN_WORLD, STARS
 from game.core.records import show_time
 from game.settings import CONTROLS, DUEL_OPTIONS, LOOKS
 from game.translations import LANGUAGES
@@ -274,11 +274,15 @@ class LevelButton(Button):
 
     def adjust(self, game, step):
         """Уровни идут столбцами, влево и вправо — тот же мир."""
-        index = game.focus + step * WORLDS_ON_PAGE
-        if 0 <= index < PAGE:
-            game.focus = index
-        elif game.flip_journey(step):
-            game.focus = index % PAGE  # тот же ряд с другого края
+        def rows():
+            return (len(game.screens['journey']) - 3) // LEVELS_IN_WORLD
+
+        place, row = divmod(game.focus, rows())
+        place += step
+        if not 0 <= place < LEVELS_IN_WORLD and not game.flip_journey(step):
+            return
+        # С другого края новой страницы, в том же ряду, если он там есть
+        game.focus = place % LEVELS_IN_WORLD * rows() + min(row, rows() - 1)
 
     def draw(self, game, focused):
         rect, number = self.rect, self.level.number

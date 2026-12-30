@@ -150,6 +150,8 @@ class Records:
 
     def add_player(self, name):
         """Создаёт игрока и сразу выбирает его."""
+        if self.file_stamp() not in (None, self.stamp):
+            self.merge()  # другая копия игры могла занять следующий номер
         self.current = max(p['id'] for p in self.players) + 1
         self.players.append({'id': self.current, 'name': name})
         self.save()
@@ -221,7 +223,7 @@ class Records:
         """Запоминает лучшее. Возвращает True, если время — новый рекорд уровня."""
         levels = self.journey.setdefault(player_id, {})
         old = levels.get(number)
-        seconds = round(seconds, 1)
+        seconds = int(seconds * 10) / 10  # не округляем: на экране доли отброшены
         levels[number] = [
             max(stars, old[0]) if old else stars, min(seconds, old[1]) if old else seconds,
         ]

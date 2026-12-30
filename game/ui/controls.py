@@ -240,6 +240,7 @@ class Controls:
         elif event.type == pygame.WINDOWEXPOSED:
             self.scene = None
         elif event.type == pygame.WINDOWFOCUSLOST:
+            self.typed_key = None
             started = self.duel or self.me.worm.direction
             if self.state == 'playing' and started and not self.session:
                 self.toggle_pause()
@@ -248,6 +249,9 @@ class Controls:
                 self.type_text(event.text)
         elif event.type == pygame.KEYDOWN:
             key = event_key(event)
+            if key == self.typed_key:
+                self.typed_key = None  # повтор бывает только один
+                return
             if self.typing and key == pygame.K_v and event.dict.get('mod', 0) & PASTE_MODS:
                 self.paste()
             elif self.typing and self.typing['title'] == 'net_key' and key != event.key:
@@ -264,6 +268,7 @@ class Controls:
             else:
                 self.handle_key(key)
         elif event.type == pygame.KEYUP:
+            self.typed_key = None
             for rider in self.riders:
                 rider.key_up(event_key(event))
         elif event.type == pygame.MOUSEWHEEL:
@@ -339,7 +344,10 @@ class Controls:
             self.toggle_fullscreen()
             return
         if self.typing:
+            entry = self.typing
             self.handle_entry_key(key)
+            if self.typing is not entry:
+                self.typed_key = key  # её повтор не должен нажать кнопку на новом экране
             return
         action = self.action_for(key)
         in_menu = self.state != 'playing'
@@ -356,6 +364,8 @@ class Controls:
             self.toggle_pause()
         elif key == pygame.K_SPACE and not in_menu:
             self.toggle_pause()
+        elif key == pygame.K_SPACE and self.state in ('paused', 'net_paused', 'net_menu'):
+            self.toggle_pause()  # пробел продолжает игру, что бы ни было выбрано
         elif key in CONFIRM_KEYS and in_menu:
             if self.card_visible() and self.screens[self.state]:
                 self.screens[self.state][self.focus].press(self)
@@ -380,6 +390,8 @@ class Controls:
             self.focus = 1 - self.focus
 
     def handle_escape(self):
+        if not self.card_visible():
+            return  # итог ещё не показан: Esc нажимали, чтобы поставить паузу
         if self.state in ('playing', 'paused'):
             self.toggle_pause()
         elif self.state == 'settings':

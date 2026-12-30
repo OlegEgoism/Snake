@@ -6,6 +6,7 @@ Menus — состав экранов, Screens, Help и Drawing — рисова
 """
 import math
 import os
+import time
 from random import uniform
 
 import pygame
@@ -138,8 +139,10 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.bonuses = settings['bonuses']  # какие бонусы включены
         self.volumes = {kind: settings[kind] for kind in VOLUMES}
         self.volumes_before_mute = settings['unmuted'] or {
-            kind: value or 0.3 for kind, value in self.volumes.items()
+            kind: value if self.loudness else 0.3 for kind, value in self.volumes.items()
         }
+        self.wheel_from = self.wheel_last = None  # см. change_volume
+        self.typed_key = None  # клавиша, которой закончили ввод текста
         self.apply_volume()
         self.apply_language(settings['language'])
         self.records = Records(paths.RECORDS_FILE, f"{self.texts['player']} 1")
@@ -325,10 +328,12 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         page = self.journey_page + step
         if not 0 <= page * WORLDS_ON_PAGE < len(WORLDS):
             return False
-        focus = self.focus
+        focus, old = self.focus, len(self.screens['journey'])
         self.journey_page = page
         self.make_journey()
-        self.focus = focus
+        new = len(self.screens['journey'])
+        # Три последние — кнопки под картой, а миров на странице бывает меньше
+        self.focus = focus + new - old if focus >= old - 3 else min(focus, new - 4)
         self.scene = None
         return True
 
@@ -577,9 +582,21 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
 
     def change_volume(self, delta, kind=None):
         """Без kind меняет и музыку, и звуки, но выключенное не включает."""
-        audible = [name for name in VOLUMES if self.volumes[name] > 0] or VOLUMES
-        for name in audible if kind is None else (kind,):
+        if kind is None:
+            if self.volumes != self.wheel_last:
+                # Отсюда начали крутить: до нуля и обратно вернётся то, что звучало
+                self.wheel_from = dict(
+                    self.volumes if self.loudness else self.volumes_before_mute
+                )
+            names = [name for name in VOLUMES if self.wheel_from[name] > 0] or VOLUMES
+        else:
+            names = (kind,)
+        for name in names:
             self.set_volume(name, self.volumes[name] + delta)
+        if kind is None:
+            self.wheel_last = dict(self.volumes)
+            if self.loudness == 0:
+                self.volumes_before_mute = dict(self.wheel_from)
         self.volume_shown = kind
         self.save()
 
@@ -743,7 +760,7 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
         self.state_time += dt
         self.volume_time = max(0.0, self.volume_time - dt)
         self.follow_update()
-        if self.state in ('playing', 'game_over'):
+        if self.state in ('playing', 'net_menu', 'game_over'):
             for cell in self.arena.apples:
                 self.arena.apples[cell] += dt
             for rider in self.riders:
@@ -757,8 +774,9 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
             self.labels = [
                 [x, y - 5 * dt, text, left - dt] for x, y, text, left in self.labels if left > dt
             ]
-        if self.state == 'playing':
+        if self.state in ('playing', 'net_menu'):
             self.follow_gold(dt)
+        if self.state == 'playing':
             for rider in self.riders:
                 rider.hold(self.time)
         if self.session:
@@ -792,10 +810,14 @@ class SnakeGame(Menus, Screens, Help, Drawing, Controls, OnlinePlay):
 
     def run(self):
         self.updates.check()
+        woke = time.time()
         while self.running:
             passed = self.clock.tick(FPS)
+            # Во сне часы pygame стоят, а обычные идут
+            now = time.time()
+            slept, woke = max(passed, (now - woke) * 1000) > SLEPT, now
             dt = min(0.1, passed / 1000)
-            if passed > SLEPT and self.state == 'playing' and not self.session:
+            if slept and self.state == 'playing' and not self.session:
                 self.toggle_pause()  # компьютер спал: даём время вспомнить, где змейка
             for event in pygame.event.get():
                 self.handle_event(event)

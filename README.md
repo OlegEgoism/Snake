@@ -50,7 +50,7 @@ They appear on the field every few seconds, in addition to apples.
 | Lemon | slows the snake down for 5 seconds | 8 seconds |
 | Golden apple | +5 apples, but it runs away: boost to catch it. Appears about once a minute | 14 seconds |
 
-A bonus blinks before it disappears. Turn bonuses on and off in Settings → Bonuses; changes apply from the next game. Online, the choice of the player who created the game applies.
+A bonus blinks before it disappears. Turn bonuses on and off in Settings → Bonuses; changes apply from the next game. Journey levels have their own set of bonuses. Online, the choice of the player who created the game applies.
 
 ### Two players
 
@@ -215,7 +215,7 @@ The game version is shown at the bottom of the main menu.
 | Лимон | замедляет змейку на 5 секунд | 8 секунд |
 | Золотое яблоко | +5 яблок, но убегает: догоняйте с ускорением. Появляется примерно раз в минуту | 14 секунд |
 
-Перед исчезновением бонус мигает. Включить и выключить их можно в Настройки → Бонусы, изменения действуют со следующей игры. По сети действует выбор того, кто создал игру.
+Перед исчезновением бонус мигает. Включить и выключить их можно в Настройки → Бонусы, изменения действуют со следующей игры. На уровнях путешествия бонусы свои. По сети действует выбор того, кто создал игру.
 
 ### Игра вдвоём
 

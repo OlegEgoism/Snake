@@ -85,8 +85,18 @@ def interface_addresses():
             addresses = socket.gethostbyname_ex(socket.gethostname())[2]
         except OSError:
             return []
-        # Маршрут по умолчанию надёжнее: его адрес оставляем первым
-        return [('', a) for a in sorted(addresses, key=lambda a: a != default_address())]
+        default = default_address()
+
+        def order(address):
+            """Сначала домашняя сеть: маршрут по умолчанию может вести в VPN.
+            Адреса на .1 — обычно виртуальные машины на этом же компьютере."""
+            home = address.startswith('192.168.') and not address.endswith('.1')
+            return not home, address != default
+
+        return [
+            ('', address) for address in sorted(addresses, key=order)
+            if not address.startswith(('127.', '0.', '169.254.'))
+        ]
     import fcntl
 
     request = 0xc0206921 if sys.platform == 'darwin' else 0x8915  # SIOCGIFADDR

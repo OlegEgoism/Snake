@@ -183,7 +183,8 @@ TEXTS = {
             )),
             ('Бонусы', (
                 'Появляются ненадолго и мигают перед тем, как исчезнуть.',
-                'Любой можно выключить: Настройки, Бонусы.',
+                'Любой можно выключить: Настройки, Бонусы. '
+                'На уровнях путешествия бонусы свои.',
             )),
             ('Игра вдвоём', (
                 'Побеждает тот, у кого больше яблок. Но кто врезался в стену или в себя, '
@@ -411,7 +412,8 @@ TEXTS = {
             )),
             ('Bonuses', (
                 'They appear for a short time and blink before they vanish.',
-                'Any of them can be turned off: Settings, Bonuses.',
+                'Any of them can be turned off: Settings, Bonuses. '
+                'Journey levels have their own bonuses.',
             )),
             ('Two players', (
                 'Whoever collects more apples wins. But if you hit a wall or yourself, '
@@ -639,7 +641,8 @@ TEXTS = {
             )),
             ('Extras', (
                 'Aparecen poco tiempo y parpadean antes de desaparecer.',
-                'Puedes desactivarlos: Ajustes, Extras.',
+                'Puedes desactivarlos: Ajustes, Extras. '
+                'Los niveles del viaje tienen los suyos.',
             )),
             ('Dos jugadores', (
                 'Gana quien consigue más manzanas. Pero si chocas con la pared o contigo, '
@@ -870,7 +873,8 @@ TEXTS = {
             )),
             ('Boni', (
                 'Sie erscheinen nur kurz und blinken, bevor sie verschwinden.',
-                'Du kannst sie einzeln abschalten: Optionen, Boni.',
+                'Du kannst sie einzeln abschalten: Optionen, Boni. '
+                'Die Level der Reise haben eigene Boni.',
             )),
             ('Zwei Spieler', (
                 'Wer mehr Äpfel sammelt, gewinnt. Aber wer die Wand oder sich selbst trifft, '
@@ -1101,7 +1105,8 @@ TEXTS = {
             )),
             ('Bonus', (
                 'Ils apparaissent peu de temps et clignotent avant de disparaître.',
-                'Vous pouvez les désactiver : Options, Bonus.',
+                'Vous pouvez les désactiver : Options, Bonus. '
+                'Les niveaux du voyage ont les leurs.',
             )),
             ('Deux joueurs', (
                 'Celui qui ramasse le plus de pommes gagne. Mais si vous touchez un mur ou '
@@ -1329,7 +1334,8 @@ TEXTS = {
             )),
             ('Extras', (
                 'Aparecem por pouco tempo e piscam antes de sumir.',
-                'Você pode desligar cada um: Ajustes, Extras.',
+                'Você pode desligar cada um: Ajustes, Extras. '
+                'Os níveis da viagem têm os seus.',
             )),
             ('Dois jogadores', (
                 'Vence quem juntar mais maçãs. Mas quem bate na parede ou em si mesmo '
