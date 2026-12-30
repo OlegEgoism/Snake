@@ -17,7 +17,7 @@ Version: $(echo "$version" | sed 's/-/~/')
 Section: games
 Priority: optional
 Architecture: amd64
-Depends: libc6 (>= 2.35), ca-certificates
+Depends: libc6 (>= 2.35), libstdc++6 (>= 12), libgcc-s1, ca-certificates
 Installed-Size: $(du -sk "$root/opt" | cut -f1)
 Maintainer: OlegEgoism <81327146+OlegEgoism@users.noreply.github.com>
 Homepage: https://github.com/OlegEgoism/Snake

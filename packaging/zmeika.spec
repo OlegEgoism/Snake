@@ -19,6 +19,11 @@ work = Analysis(
     runtime_hooks=[os.path.join(SPECPATH, hook) for hook in hooks],
     excludes=['tkinter', 'numpy', 'unittest', 'pydoc'],
 )
+if sys.platform.startswith('linux'):
+    # Эти библиотеки есть в любой системе. Если везти свои, старые, драйвер
+    # видеокарты на новом Linux не загрузится, и рисовать будет процессор
+    SYSTEM = 'libstdc++.so.6', 'libgcc_s.so.1'
+    work.binaries = [item for item in work.binaries if os.path.basename(item[0]) not in SYSTEM]
 program = EXE(
     PYZ(work.pure), work.scripts, exclude_binaries=True,
     name='zmeika', console=False,

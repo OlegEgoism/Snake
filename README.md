@@ -141,14 +141,14 @@ docs/                 screenshots for this README
 packaging/            builds for Windows, Mac and Linux
 ```
 
-To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.2.1`, to GitHub. The game is then built, checked and published on the releases page automatically.
+To release a new version, set it in `VERSION` in `game/about.py`, commit, and push a tag with the same number, such as `v1.2.2`, to GitHub. The game is then built, checked and published on the releases page automatically.
 
 ```bash
-git tag v1.2.1
+git tag v1.2.2
 ```
 
 ```bash
-git push origin v1.2.1
+git push origin v1.2.2
 ```
 
 To extend the game:
@@ -306,14 +306,14 @@ docs/                 скриншоты для README
 packaging/            сборка для Windows, Mac и Linux
 ```
 
-Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.2.1`: игра соберётся, проверится и появится на странице загрузки сама.
+Чтобы выпустить новую версию, укажите её в `VERSION` в файле `game/about.py`, сделайте коммит и отправьте на GitHub метку с тем же номером, например `v1.2.2`: игра соберётся, проверится и появится на странице загрузки сама.
 
 ```bash
-git tag v1.2.1
+git tag v1.2.2
 ```
 
 ```bash
-git push origin v1.2.1
+git push origin v1.2.2
 ```
 
 Как дополнить игру:
